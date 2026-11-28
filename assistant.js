@@ -132,6 +132,26 @@
       }
     },
     {
+      id: "activities",
+      kw: ["انشطه", "نشاط", "رياضه", "خرجات", "رحلات", "نوادي", "activite", "activites", "sortie", "sorties", "club", "sport", "activity", "activities", "trip", "clubs"],
+      a: {
+        ar: "المؤسسة كتدير بزاف د الأنشطة. تقدر تشوفها كلها فصفحة الأنشطة:",
+        fr: "L'établissement propose beaucoup d'activités. Vous pouvez toutes les découvrir sur la page des activités :",
+        en: "The school runs many activities. You can see them all on the activities page:"
+      },
+      links: [{ label: { ar: "صفحة الأنشطة", fr: "Page des activités", en: "Activities page" }, url: "/activities.html" }]
+    },
+    {
+      id: "certificates",
+      kw: ["شهاده", "شهادات", "وثيقه", "certificat", "certificats", "attestation", "certificate", "document"],
+      a: {
+        ar: "لطلب شهادة مدرسية، عمر الطلب فصفحة الشهادات فالموقع:",
+        fr: "Pour demander un certificat scolaire, remplissez la demande sur la page des certificats :",
+        en: "To request a school certificate, fill in the request on the certificates page:"
+      },
+      links: [{ label: { ar: "طلب شهادة", fr: "Demander un certificat", en: "Request a certificate" }, url: "/certificates.html" }]
+    },
+    {
       id: "transport",
       kw: ["نقل", "توصيل", "حافله", "باص", "طاكسي", "transport", "bus", "navette", "shuttle"],
       a: {
@@ -189,7 +209,7 @@
 
   function norm(s) {
     return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
   }
   function tokens(s) { return norm(s).split(/[^a-z0-9\u0621-\u064a]+/).filter(Boolean); }
