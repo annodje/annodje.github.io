@@ -68,7 +68,7 @@
   var KB = [
     {
       id: "fees",
-      kw: ["ثمن", "مصاريف", "رسوم", "فلوس", "بشحال", "شحال", "تكلفه", "tarif", "prix", "frais", "cout", "combien", "price", "cost", "fee", "fees", "tuition", "much"],
+      kw: ["ثمن", "مصاريف", "رسوم", "فلوس", "بشحال", "شحال", "تكلفه", "شهري", "شهريه", "واجب شهري", "mensualite", "mensuels", "monthly", "tarif", "prix", "frais", "cout", "combien", "price", "cost", "fee", "fees", "tuition", "much"],
       a: {
         ar: "مصاريف التسجيل: خاص تزور المؤسسة مباشرة باش تطلع عليها. ما عنديش أي ثمن نعطيك هنا.",
         fr: "Frais d'inscription : il faut visiter l'établissement sur place pour les connaître. Je n'ai aucun prix à vous donner ici.",
@@ -87,9 +87,9 @@
       id: "hours",
       kw: ["اوقات", "ساعات", "الدوام", "وقت", "متي", "horaire", "heure", "heures", "ouvert", "quand", "hour", "hours", "schedule", "open", "when"],
       a: {
-        ar: "أوقات العمل:\n• الاثنين إلى الخميس: من 8:00 إلى 15:00\n• الجمعة: من 8:00 إلى 11:30\n• السبت: من 9:00 إلى 12:00",
-        fr: "Horaires de travail :\n• Lundi à jeudi : 8h00 - 15h00\n• Vendredi : 8h00 - 11h30\n• Samedi : 9h00 - 12h00",
-        en: "Working hours:\n• Monday to Thursday: 8:00 - 15:00\n• Friday: 8:00 - 11:30\n• Saturday: 9:00 - 12:00"
+        ar: "أوقات عمل الإدارة:\n• الاثنين إلى الخميس: من 8:00 إلى 15:00\n• الجمعة: من 8:00 إلى 11:30\n• السبت: من 9:00 إلى 12:00",
+        fr: "Horaires de l’administration :\n• Lundi à jeudi : 8h00 - 15h00\n• Vendredi : 8h00 - 11h30\n• Samedi : 9h00 - 12h00",
+        en: "Administration hours:\n• Monday to Thursday: 8:00 - 15:00\n• Friday: 8:00 - 11:30\n• Saturday: 9:00 - 12:00"
       }
     },
     {
@@ -111,7 +111,7 @@
     },
     {
       id: "registration",
-      kw: ["تسجيل", "سجل", "قبول", "inscription", "inscrire", "admission", "dossier", "register", "registration", "enroll", "enrol", "apply", "join"],
+      kw: ["تسجيل", "نسجل", "سجل", "online registration", "inscription en ligne", "قبول", "inscription", "inscrire", "admission", "dossier", "register", "registration", "enroll", "enrol", "apply", "join"],
       a: {
         ar: "باش تسجل ابنك ولا ابنتك، تقدر تعمر طلب التسجيل فصفحة التسجيل على الموقع، ولا تواصل مباشرة مع إدارة المؤسسة على واتساب.",
         fr: "Pour inscrire votre enfant, vous pouvez remplir la demande sur la page d'inscription du site, ou contacter directement l'administration sur WhatsApp.",
@@ -602,6 +602,522 @@
     ]
   }
 ];
+  PARENT_FAQ = [
+  {
+    "id": "enrolment-open",
+    "kw": [
+      "التسجيل باقي",
+      "مازال التسجيل",
+      "باقي التسجيل",
+      "التسجيل مفتوح",
+      "inscriptions ouvertes",
+      "inscription ouverte",
+      "still open",
+      "registration open"
+    ],
+    "q": {
+      "ar": "واش باقي التسجيل مفتوح؟",
+      "fr": "Les inscriptions sont-elles encore ouvertes ?",
+      "en": "Is registration still open?"
+    },
+    "a": {
+      "ar": "واش التسجيل باقي مفتوح والمقاعد المتاحة خاصهم تأكيد من الإدارة. تواصل مع المؤسسة على واتساب أو زورها، وتقدر تلقى طلب التسجيل فصفحة التسجيل.",
+      "fr": "L'ouverture des inscriptions et les places disponibles doivent être confirmées par l'administration. Contactez-la sur WhatsApp ou visitez l'établissement. La demande est disponible sur la page d'inscription.",
+      "en": "The administration must confirm whether registration is open and places are available. Contact them on WhatsApp or visit the school. The request form is on the registration page."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "subjects",
+    "kw": [
+      "مواد",
+      "مقررات",
+      "programme scolaire",
+      "matieres",
+      "subjects",
+      "curriculum"
+    ],
+    "q": {
+      "ar": "شنو المواد اللي كتقراو؟",
+      "fr": "Quelles matières sont enseignées ?",
+      "en": "Which subjects are taught?"
+    },
+    "a": {
+      "ar": "لائحة المواد والبرنامج حسب المستوى ما عنديش مؤكدة. تواصل مع الإدارة على واتساب.",
+      "fr": "Je n'ai pas de liste confirmée des matières et du programme par niveau. Contactez l'administration sur WhatsApp.",
+      "en": "I don't have a confirmed list of subjects and programmes by level. Contact the administration on WhatsApp."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "timetable",
+    "kw": [
+      "استعمال الزمن",
+      "حصص",
+      "توقيت الدراسه",
+      "توقيت القرايه",
+      "جدول",
+      "emploi du temps",
+      "horaires des cours",
+      "timetable",
+      "class schedule",
+      "lesson schedule"
+    ],
+    "q": {
+      "ar": "شنو هو استعمال الزمن؟",
+      "fr": "Quel est l'emploi du temps ?",
+      "en": "What is the class timetable?"
+    },
+    "a": {
+      "ar": "استعمال الزمن المفصل حسب المستوى والحصص خاصك تطلبو من الإدارة. التوقيت العام: الاثنين للخميس 8:00-15:00، الجمعة 8:00-11:30، بلا حصص نهار السبت.",
+      "fr": "Demandez à l'administration l'emploi du temps détaillé par niveau. Horaires généraux : lundi à jeudi 8h00-15h00, vendredi 8h00-11h30, sans cours le samedi.",
+      "en": "Ask the administration for the detailed timetable by level. General class hours: Monday to Thursday 8:00-15:00, Friday 8:00-11:30, with no Saturday classes."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "support",
+    "kw": [
+      "دعم",
+      "تقويه",
+      "ساعات اضافيه",
+      "soutien",
+      "rattrapage",
+      "tutoring",
+      "extra lessons",
+      "learning support"
+    ],
+    "q": {
+      "ar": "واش كاين الدعم؟",
+      "fr": "Y a-t-il du soutien scolaire ?",
+      "en": "Is tutoring available?"
+    },
+    "a": {
+      "ar": "ما عنديش تأكيد على حصص الدعم أو التقوية وشروطها. سول الإدارة على واتساب حسب المستوى.",
+      "fr": "Je n'ai pas de confirmation sur les cours de soutien ni leurs conditions. Demandez à l'administration sur WhatsApp selon le niveau.",
+      "en": "I don't have confirmed information on tutoring or extra lessons and their conditions. Ask the administration on WhatsApp for the relevant level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "remote",
+    "kw": [
+      "عن بعد",
+      "en ligne cours",
+      "cours a distance",
+      "enseignement a distance",
+      "distance learning",
+      "remote learning",
+      "online classes"
+    ],
+    "q": {
+      "ar": "واش كاينة الدراسة عن بعد؟",
+      "fr": "Proposez-vous des cours à distance ?",
+      "en": "Is distance learning available?"
+    },
+    "a": {
+      "ar": "ما عنديش تأكيد على الدراسة عن بعد. تواصل مع الإدارة على واتساب باش تتأكد.",
+      "fr": "Je n'ai pas de confirmation sur les cours à distance. Vérifiez auprès de l'administration sur WhatsApp.",
+      "en": "I don't have confirmation of distance learning. Check with the administration on WhatsApp."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "class-size",
+    "kw": [
+      "عدد التلاميذ",
+      "تلميذ فالقسم",
+      "تلميذ في القسم",
+      "effectif",
+      "taille des classes",
+      "class size",
+      "pupils per class",
+      "students per class"
+    ],
+    "q": {
+      "ar": "شحال من تلميذ فالقسم؟",
+      "fr": "Combien d'élèves y a-t-il par classe ?",
+      "en": "How many pupils are in each class?"
+    },
+    "a": {
+      "ar": "ما عنديش عدد مؤكد ديال التلاميذ فكل قسم. الإدارة تقدر تأكد ليك حسب المستوى.",
+      "fr": "Je n'ai pas d'effectif confirmé par classe. L'administration peut vous renseigner selon le niveau.",
+      "en": "I don't have confirmed class sizes. The administration can confirm for the relevant level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "director",
+    "kw": [
+      "مدير",
+      "مديره",
+      "directeur",
+      "directrice",
+      "director",
+      "headteacher",
+      "principal"
+    ],
+    "q": {
+      "ar": "كيفاش نتواصل مع المدير؟",
+      "fr": "Comment contacter la direction ?",
+      "en": "How can I contact the director?"
+    },
+    "a": {
+      "ar": "تواصل مع إدارة المؤسسة على واتساب وطلب طريقة التواصل مع المدير أو موعد لقاء، بلا ما نأكد موعد من هنا.",
+      "fr": "Contactez l'administration sur WhatsApp pour demander à joindre la direction ou solliciter un rendez-vous. Je ne peux pas confirmer de rendez-vous ici.",
+      "en": "Contact the administration on WhatsApp to ask how to reach the director or request a meeting. I can't confirm an appointment here."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "complaints",
+    "kw": [
+      "شكايه",
+      "شكاوي",
+      "شكايات",
+      "شكاوه",
+      "reclamation",
+      "plainte",
+      "complaint"
+    ],
+    "q": {
+      "ar": "كيفاش ندير شكاية؟",
+      "fr": "Comment déposer une réclamation ?",
+      "en": "How can I make a complaint?"
+    },
+    "a": {
+      "ar": "تواصل مع الإدارة مباشرة على واتساب بخصوص الشكاية. ما تكتبش أسماء التلاميذ ولا معلوماتهم الشخصية فهاد الشات.",
+      "fr": "Contactez directement l'administration sur WhatsApp pour votre réclamation. Ne saisissez pas de noms ni de renseignements personnels sur les élèves dans ce chat.",
+      "en": "Contact the administration directly on WhatsApp about your complaint. Do not enter pupils' names or personal details in this chat."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "insurance",
+    "kw": [
+      "تامين",
+      "assurance",
+      "insurance"
+    ],
+    "q": {
+      "ar": "واش كاين التأمين المدرسي؟",
+      "fr": "Quelles sont les conditions de l'assurance scolaire ?",
+      "en": "What school insurance is provided?"
+    },
+    "a": {
+      "ar": "تفاصيل التأمين المدرسي والتغطية والشروط ما عنديش مؤكدة. تأكد مباشرة مع الإدارة.",
+      "fr": "Je n'ai pas de détails confirmés sur l'assurance scolaire, sa couverture ou ses conditions. Vérifiez directement auprès de l'administration.",
+      "en": "I don't have confirmed school insurance, coverage or policy details. Check directly with the administration."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "grades",
+    "kw": [
+      "نقط",
+      "نقطه",
+      "نقطي",
+      "نتائج",
+      "نتيجه",
+      "bulletin",
+      "notes",
+      "resultats",
+      "grades",
+      "marks",
+      "results"
+    ],
+    "q": {
+      "ar": "كيفاش نشوف النقط والنتائج؟",
+      "fr": "Comment consulter les notes et les résultats ?",
+      "en": "How can I see grades and results?"
+    },
+    "a": {
+      "ar": "النقط والنتائج معلومات خاصة. تواصل مع الإدارة باش تعرف طريقة الاطلاع عليها. ما عنديش وصول لملفات التلاميذ، وما تكتبش بياناتهم هنا.",
+      "fr": "Les notes et résultats sont privés. Demandez à l'administration comment les consulter. Je n'ai pas accès aux dossiers des élèves. Ne saisissez pas leurs données ici.",
+      "en": "Grades and results are private. Ask the administration how to access them. I can't access pupil records, and you should not enter their details here."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "absence",
+    "kw": [
+      "غياب",
+      "تبرير",
+      "absence",
+      "justificatif",
+      "absence justification",
+      "absent"
+    ],
+    "q": {
+      "ar": "كيفاش نبرر الغياب؟",
+      "fr": "Comment justifier une absence ?",
+      "en": "How do I justify an absence?"
+    },
+    "a": {
+      "ar": "تواصل مع الإدارة على واتساب باش تعرف طريقة تبرير الغياب والوثائق المطلوبة. ما ترسلش معلومات صحية أو وثائق شخصية فهاد الشات.",
+      "fr": "Demandez à l'administration sur WhatsApp la procédure et les justificatifs nécessaires. N'envoyez pas de données de santé ni de documents personnels dans ce chat.",
+      "en": "Ask the administration on WhatsApp about the procedure and required documents. Do not send health details or personal documents in this chat."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "exam-dates",
+    "kw": [
+      "امتحان",
+      "امتحانات",
+      "فروض",
+      "examens",
+      "examen",
+      "exam dates",
+      "exam schedule",
+      "tests"
+    ],
+    "q": {
+      "ar": "فوقاش الامتحانات؟",
+      "fr": "Quelles sont les dates des examens ?",
+      "en": "When are the exams?"
+    },
+    "a": {
+      "ar": "مواعيد الامتحانات والفروض ما عنديش مؤكدة. طلب الرزنامة الخاصة بالمستوى من الإدارة.",
+      "fr": "Je n'ai pas de dates d'examens ou de contrôles confirmées. Demandez à l'administration le calendrier du niveau concerné.",
+      "en": "I don't have confirmed exam or assessment dates. Ask the administration for the relevant level's calendar."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "holidays",
+    "kw": [
+      "عطل",
+      "عطله",
+      "vacances",
+      "holiday",
+      "holidays",
+      "school break"
+    ],
+    "q": {
+      "ar": "شنو مواعيد العطل؟",
+      "fr": "Quelles sont les dates des vacances ?",
+      "en": "When are the school holidays?"
+    },
+    "a": {
+      "ar": "ما عنديش رزنامة مؤكدة ديال العطل المدرسية. تأكد من الإدارة على واتساب.",
+      "fr": "Je n'ai pas de calendrier confirmé des vacances scolaires. Vérifiez auprès de l'administration sur WhatsApp.",
+      "en": "I don't have a confirmed school holiday calendar. Check with the administration on WhatsApp."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "password",
+    "kw": [
+      "كلمه السر",
+      "كلمة السر",
+      "نسيت الرمز",
+      "mot de passe",
+      "password",
+      "login recovery"
+    ],
+    "q": {
+      "ar": "نسيت كلمة السر، شنو ندير؟",
+      "fr": "Comment récupérer un mot de passe ?",
+      "en": "How do I recover my password?"
+    },
+    "a": {
+      "ar": "ما نقدرش نرجع أو نبدل كلمة السر من هنا. تواصل مع الإدارة باش توجهك للطريقة الرسمية. ما تكتب لا كلمة السر لا كود التحقق فهاد الشات.",
+      "fr": "Je ne peux pas récupérer ni changer un mot de passe ici. Contactez l'administration pour la procédure officielle. Ne saisissez ni mot de passe ni code de vérification dans ce chat.",
+      "en": "I can't recover or change a password here. Contact the administration for the official process. Do not enter passwords or verification codes in this chat."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "discounts",
+    "kw": [
+      "منحه",
+      "منح",
+      "تخفيض",
+      "تخفيضات",
+      "bourse",
+      "reduction",
+      "remise",
+      "scholarship",
+      "discount"
+    ],
+    "q": {
+      "ar": "واش كاينين منح أو تخفيضات؟",
+      "fr": "Y a-t-il des bourses ou des réductions ?",
+      "en": "Are scholarships or discounts available?"
+    },
+    "a": {
+      "ar": "المنح والتخفيضات ما عنديش عليها تأكيد. زور المؤسسة باش تسول على المصاريف وأي شروط ممكنة، بلا ما نأكد ليك عرض أو ثمن.",
+      "fr": "Je n'ai pas de confirmation de bourses ou de réductions. Visitez l'établissement pour vous renseigner sur les frais et les conditions éventuelles. Je ne peux confirmer aucune offre ni aucun prix.",
+      "en": "I don't have confirmation of scholarships or discounts. Visit the school to ask about fees and any applicable conditions. I can't confirm an offer or price."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "jobs",
+    "kw": [
+      "وظيفه",
+      "وظائف",
+      "خدمه",
+      "توظيف",
+      "emploi",
+      "recrutement",
+      "candidature",
+      "jobs",
+      "job",
+      "vacancy",
+      "vacancies"
+    ],
+    "q": {
+      "ar": "واش كاين توظيف؟",
+      "fr": "Y a-t-il des offres d'emploi ?",
+      "en": "Are there any job vacancies?"
+    },
+    "a": {
+      "ar": "ما عنديش عروض عمل مؤكدة. تواصل مع الإدارة باش تعرف طريقة الترشح. ما ترسلش السيرة الذاتية أو البيانات الشخصية فهاد الشات.",
+      "fr": "Je n'ai pas d'offres d'emploi confirmées. Contactez l'administration pour connaître la procédure de candidature. N'envoyez pas de CV ni de données personnelles dans ce chat.",
+      "en": "I don't have confirmed job vacancies. Contact the administration about applications. Do not send a CV or personal details in this chat."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "appointment",
+    "kw": [
+      "موعد",
+      "زياره",
+      "نزور",
+      "rendez vous",
+      "visite",
+      "appointment",
+      "visit school",
+      "visit the school"
+    ],
+    "q": {
+      "ar": "بغيت موعد لزيارة المؤسسة.",
+      "fr": "Comment demander un rendez-vous ?",
+      "en": "How can I request an appointment?"
+    },
+    "a": {
+      "ar": "تواصل مع الإدارة على واتساب لطلب موعد زيارة. هاد الشات ما كيحجزش وما كيأكدش الموعد.",
+      "fr": "Contactez l'administration sur WhatsApp pour demander une visite. Ce chat ne réserve ni ne confirme de rendez-vous.",
+      "en": "Contact the administration on WhatsApp to request a visit. This chat does not book or confirm appointments."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "suggestions",
+    "kw": [
+      "اقتراح",
+      "اقتراحات",
+      "suggestion",
+      "suggestions",
+      "feedback"
+    ],
+    "q": {
+      "ar": "فين نصيفط اقتراح؟",
+      "fr": "Comment envoyer une suggestion ?",
+      "en": "How can I send a suggestion?"
+    },
+    "a": {
+      "ar": "مرحبا باقتراحك. صيفطو مباشرة للإدارة على واتساب، وبلا معلومات شخصية فهاد الشات.",
+      "fr": "Vos suggestions sont les bienvenues. Envoyez-les directement à l'administration sur WhatsApp, sans saisir de données personnelles ici.",
+      "en": "Suggestions are welcome. Send yours directly to the administration on WhatsApp, without entering personal information here."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  }
+].concat(PARENT_FAQ);
+  PARENT_FAQ.unshift({"id": "class-hours", "kw": ["توقيت الدراسه", "توقيت القرايه", "اوقات الدراسه", "اوقات القرايه", "ساعات الدراسه", "ساعات القرايه", "توقيت التلاميذ", "القرايه السبت", "الدراسه السبت", "كتقراو السبت", "horaires des cours", "horaires scolaires", "cours le samedi", "classe le samedi", "school hours", "class hours", "lesson hours", "classes on saturday", "school on saturday", "class schedule"], "q": {"ar": "شنو توقيت الدراسة؟", "fr": "Quels sont les horaires des cours ?", "en": "What are the school hours?"}, "a": {"ar": "توقيت دراسة التلاميذ:\n• الاثنين إلى الخميس: من 8:00 إلى 15:00\n• الجمعة: من 8:00 إلى 11:30\nما كايناش حصص للتلاميذ نهار السبت. هادي أوقات الدراسة العامة، ماشي استعمال الزمن المفصل حسب المستوى. الإدارة كتبقى محلولة السبت من 9:00 إلى 12:00.", "fr": "Horaires des cours :\n• Lundi à jeudi : 8h00 - 15h00\n• Vendredi : 8h00 - 11h30\nIl n'y a pas de cours le samedi. Ce sont les horaires généraux, pas l'emploi du temps détaillé par niveau. L'administration reste ouverte le samedi de 9h00 à 12h00.", "en": "Pupils' class hours:\n• Monday to Thursday: 8:00 - 15:00\n• Friday: 8:00 - 11:30\nThere are no classes on Saturday. These are general school hours, not detailed timetables by level. The administration remains open on Saturday from 9:00 to 12:00."}});
+
   function parentFAQ(text) {
     var toks = tokens(text), clean = " " + toks.join(" ") + " ";
     for (var i = 0; i < PARENT_FAQ.length; i++) {
