@@ -197,13 +197,7 @@
         en: "You can contact the school:\n• WhatsApp: 0671979707\n• Landline: 0524373030\n• Email: annodje.ml@gmail.com"
       },
       links: [{ label: UI.waBtn, url: WA }],
-      form: true
-    },
-    {
-      id: "greeting",
-      w: 0.5,
-      kw: ["سلام", "مرحبا", "اهلا", "صباح", "مساء", "salut", "bonjour", "bonsoir", "salam", "hello", "hi", "hey"],
-      a: UI.greeting
+      form: false
     }
   ];
 
@@ -230,6 +224,395 @@
       if (s > bs) { bs = s; best = e; }
     }
     return best;
+  }
+
+  // Local everyday replies. No messages are sent or saved by this helper.
+  var SMALLTALK = [
+    { phrases: ["السلام عليكم", "سلام عليكم", "السلام", "salam alaykom", "salam alaykoum", "salam", "slm"], a: {
+      ar: "وعليكم السلام، معك المساعد الذكي، فاش نقدر نعاونك؟",
+      fr: "Wa alaykoum salam ! Je suis l'assistant intelligent. Comment puis-je vous aider ?",
+      en: "Wa alaykoum salam! I'm the smart assistant. How can I help?" } },
+    { phrases: ["كيف داير", "كيف دايرين", "كيدير", "كيداير", "كيف حالك", "كيفك", "لاباس", "لاباس عليك", "comment ca va", "ca va", "vous allez bien", "comment allez vous", "how are you", "how are you doing"], a: {
+      ar: "شكرا على سؤالك! أنا هنا باش نعاونك. شنو بغيتي تعرف على المؤسسة؟",
+      fr: "Merci de demander ! Je suis là pour vous aider. Que souhaitez-vous savoir sur l'établissement ?",
+      en: "Thanks for asking! I'm here to help. What would you like to know about the school?" } },
+    { phrases: ["شكرا", "شكرا بزاف", "شكرا لك", "شكرا ليك", "شكرا جزيلا", "بارك الله فيك", "الله يحفظك", "جزاك الله خيرا", "merci", "merci beaucoup", "merci bien", "thanks", "thank you", "thanks a lot", "thank you so much"], a: {
+      ar: "العفو، مرحبا بك! إلا عندك شي سؤال آخر على المؤسسة أنا هنا.",
+      fr: "Avec plaisir ! Je suis là si vous avez une autre question sur l'établissement.",
+      en: "You're welcome! I'm here if you have another question about the school." } },
+    { phrases: ["مع السلامه", "مع السلامة", "بسلامه", "بسلامة", "الى اللقاء", "وداعا", "الله يعاونك", "au revoir", "a bientot", "bonne journee", "bonne soiree", "goodbye", "bye", "see you", "have a nice day"], a: {
+      ar: "بالسلامة، نهارك مبروك! مرحبا بك فأي وقت.",
+      fr: "Au revoir et bonne journée ! À bientôt.",
+      en: "Goodbye and have a lovely day! You're welcome back anytime." } },
+    { phrases: ["شكون نتا", "شكون انت", "من انت", "شنو سميتك", "qui es tu", "qui etes vous", "tu es qui", "who are you", "what is your name", "what s your name"], a: {
+      ar: "أنا المساعد الذكي ديال موقع مؤسسة النضج. نقدر نعاونك بالمعلومات المتوفرة على المؤسسة، ونوجهك للإدارة إلا ما لقيتش جواب مؤكد.",
+      fr: "Je suis l'assistant intelligent du site de l'Institution Annodje. Je réponds à partir des informations disponibles sur l'établissement et vous dirige vers l'administration si besoin.",
+      en: "I'm the smart assistant on the Institution Annodje website. I use the available school information and direct you to the administration when I don't have a reliable answer." } },
+    { phrases: ["مرحبا", "اهلا", "اهلا وسهلا", "سلام", "bonjour", "bonsoir", "salut", "hello", "hi", "hey"], a: {
+      ar: "مرحبا بك! معك المساعد الذكي، فاش نقدر نعاونك؟",
+      fr: "Bonjour ! Je suis l'assistant intelligent. Comment puis-je vous aider ?",
+      en: "Hello! I'm the smart assistant. How can I help?" } },
+    { phrases: ["صباح الخير", "صباح النور", "good morning"], a: {
+      ar: "صباح النور! فاش نقدر نعاونك اليوم؟", fr: "Bonjour ! Comment puis-je vous aider aujourd'hui ?", en: "Good morning! How can I help today?" } },
+    { phrases: ["مساء الخير", "مساء النور", "good evening"], a: {
+      ar: "مساء النور! فاش نقدر نعاونك؟", fr: "Bonsoir ! Comment puis-je vous aider ?", en: "Good evening! How can I help?" } },
+    { phrases: ["واخا", "حاضر", "مزيان", "تمام", "حسنا", "ok", "okay", "d accord", "tres bien", "parfait", "got it", "all right"], a: {
+      ar: "واخا! إلا بغيتي شي معلومة أخرى على المؤسسة، سولني.", fr: "D'accord ! N'hésitez pas à poser une autre question sur l'établissement.", en: "All right! You can ask me another question about the school anytime." } }
+  ];
+  function chatText(text) { return tokens(text).join(" "); }
+  function smallTalk(text) {
+    var clean = chatText(text);
+    for (var i = 0; i < SMALLTALK.length; i++) {
+      for (var j = 0; j < SMALLTALK[i].phrases.length; j++) {
+        if (clean === chatText(SMALLTALK[i].phrases[j])) return SMALLTALK[i];
+      }
+    }
+    return null;
+  }
+
+  var PARENT_FAQ = [
+  {
+    "id": "documents",
+    "kw": [
+      "وثائق",
+      "وثيقه",
+      "documents",
+      "الوثايق",
+      "وراق",
+      "اوراق",
+      "وثيقه للتسجيل",
+      "documents inscription",
+      "documents pour",
+      "pieces",
+      "papiers",
+      "registration documents",
+      "documents needed",
+      "enrolment documents",
+      "documents do",
+      "paperwork"
+    ],
+    "q": {
+      "ar": "شنو الوثائق المطلوبة للتسجيل؟",
+      "fr": "Quels documents faut-il pour l'inscription ?",
+      "en": "What documents are needed for registration?"
+    },
+    "a": {
+      "ar": "ما عنديش لائحة مؤكدة ديال وثائق التسجيل. تواصل مع الإدارة على واتساب أو زور المؤسسة باش تاخذ اللائحة الصحيحة.",
+      "fr": "Je n'ai pas de liste confirmée des documents d'inscription. Contactez l'administration sur WhatsApp ou visitez l'établissement pour obtenir la bonne liste.",
+      "en": "I don't have a confirmed list of registration documents. Contact the administration on WhatsApp or visit the school for the correct list."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "year-start",
+    "kw": [
+      "كيبدا العام",
+      "يبدا العام",
+      "كتبدا الدراسه",
+      "دخول مدرسي",
+      "الدخول المدرسي",
+      "بدايه الدراسه",
+      "تبدا القرايه",
+      "كتبدا القرايه",
+      "تبدا الدراسه",
+      "rentree",
+      "debut des cours",
+      "school year start",
+      "term start",
+      "school start",
+      "classes start"
+    ],
+    "q": {
+      "ar": "فوقاش كيبدا العام الدراسي؟",
+      "fr": "Quand a lieu la rentrée ?",
+      "en": "When does the school year start?"
+    },
+    "a": {
+      "ar": "تاريخ الدخول المدرسي ما عنديش مؤكد. سول الإدارة على واتساب على التاريخ الخاص بالمستوى ديال ولدك أو بنتك.",
+      "fr": "Je n'ai pas de date de rentrée confirmée. Demandez à l'administration sur WhatsApp la date pour le niveau de votre enfant.",
+      "en": "I don't have a confirmed start date. Ask the administration on WhatsApp for the date for your child's level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "uniform",
+    "kw": [
+      "زي",
+      "وزره",
+      "وزرات",
+      "مئزر",
+      "uniforme",
+      "tenue",
+      "blouse",
+      "uniform",
+      "dress code"
+    ],
+    "q": {
+      "ar": "واش كاين زي مدرسي؟",
+      "fr": "Y a-t-il un uniforme ?",
+      "en": "Is there a school uniform?"
+    },
+    "a": {
+      "ar": "الوزرة المدرسية فيها شعار المؤسسة.",
+      "fr": "La blouse scolaire porte le logo de l'établissement.",
+      "en": "The school smock carries the school's logo."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "homework",
+    "kw": [
+      "واجبات منزليه",
+      "فروض منزليه",
+      "متابعه",
+      "تتبع",
+      "واجبات",
+      "devoirs",
+      "suivi scolaire",
+      "suivi des",
+      "homework",
+      "follow up",
+      "progress"
+    ],
+    "q": {
+      "ar": "كيفاش كتكون الواجبات والمتابعة؟",
+      "fr": "Comment se passent les devoirs et le suivi ?",
+      "en": "How are homework and progress followed up?"
+    },
+    "a": {
+      "ar": "ما عنديش تفاصيل مؤكدة على تنظيم الواجبات وتتبع التلاميذ. سول الإدارة على طريقة المتابعة والتواصل الخاصة بالمستوى اللي كيعنيك.",
+      "fr": "Je n'ai pas de détails confirmés sur les devoirs et le suivi des élèves. Demandez à l'administration les modalités pour le niveau concerné.",
+      "en": "I don't have confirmed details about homework or pupil progress updates. Ask the administration how follow-up works for the relevant level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "parent-teacher",
+    "kw": [
+      "نتواصل مع الاستاذ",
+      "نتواصل مع الأستاذ",
+      "تواصل مع الاستاذ",
+      "لقاء مع الاستاذ",
+      "نتواصل مع الاساتذه",
+      "نهضر مع الاستاذ",
+      "التواصل مع الاساتذه",
+      "لقاء الاساتذه",
+      "اجتماع الاباء",
+      "reunion parents",
+      "contacter un enseignant",
+      "contacter les enseignants",
+      "parler au professeur",
+      "parent teacher",
+      "contact a teacher",
+      "contact the teacher",
+      "talk to a teacher",
+      "meet the teacher"
+    ],
+    "q": {
+      "ar": "كيفاش نتواصل مع الأستاذ؟",
+      "fr": "Comment contacter un enseignant ?",
+      "en": "How can I contact a teacher?"
+    },
+    "a": {
+      "ar": "باش تعرف طريقة التواصل مع الأستاذ أو تطلب لقاء، تواصل مع إدارة المؤسسة على واتساب. ما عنديش مواعيد مؤكدة للقاءات.",
+      "fr": "Contactez l'administration sur WhatsApp pour connaître la procédure ou demander un rendez-vous avec un enseignant. Je n'ai pas d'horaires de réunion confirmés.",
+      "en": "Contact the administration on WhatsApp to ask how to contact a teacher or request a meeting. I don't have confirmed meeting times."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "transport-details",
+    "kw": [
+      "نقل",
+      "حافله",
+      "توصيل",
+      "transport",
+      "bus",
+      "navette",
+      "shuttle"
+    ],
+    "q": {
+      "ar": "واش كاين النقل، وشنو المسارات ديالو؟",
+      "fr": "Y a-t-il un transport scolaire et quels sont les trajets ?",
+      "en": "Is there school transport, and what routes does it cover?"
+    },
+    "a": {
+      "ar": "نعم، المؤسسة كتوفر النقل المدرسي. المسارات، مناطق التغطية، المواعيد والشروط خاصك تتأكد منها مباشرة مع الإدارة على واتساب.",
+      "fr": "Oui, l'établissement propose le transport scolaire. Vérifiez directement avec l'administration sur WhatsApp les trajets, les zones desservies, les horaires et les conditions.",
+      "en": "Yes, the school offers school transport. Confirm routes, coverage areas, times and conditions directly with the administration on WhatsApp."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "safety",
+    "kw": [
+      "سلامه",
+      "امن",
+      "حراسه",
+      "مراقبه",
+      "خروج التلاميذ",
+      "securite",
+      "surveillance",
+      "safety",
+      "security",
+      "pickup",
+      "pick up",
+      "collect my child"
+    ],
+    "q": {
+      "ar": "كيفاش كتنظم السلامة وخروج التلاميذ؟",
+      "fr": "Quelles sont les règles de sécurité et de sortie ?",
+      "en": "What are the safety and child collection rules?"
+    },
+    "a": {
+      "ar": "ما عنديش تفاصيل مؤكدة على إجراءات السلامة وتسليم التلاميذ عند الخروج. الإدارة تقدر توضح ليك الإجراءات والأشخاص المسموح ليهم ياخذو الطفل؛ تواصل معها على واتساب.",
+      "fr": "Je n'ai pas de détails confirmés sur la sécurité et la sortie des élèves. Demandez à l'administration sur WhatsApp les procédures et les règles concernant les personnes autorisées à récupérer un enfant.",
+      "en": "I don't have confirmed safety or child collection procedures. Ask the administration on WhatsApp about the procedures and who may collect a child."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "languages",
+    "kw": [
+      "لغات",
+      "لغه",
+      "فرنسيه",
+      "انجليزيه",
+      "langues",
+      "langue enseignee",
+      "languages",
+      "language taught",
+      "teach english",
+      "teach french"
+    ],
+    "q": {
+      "ar": "شنو اللغات اللي كتقريو؟",
+      "fr": "Quelles langues sont enseignées ?",
+      "en": "Which languages are taught?"
+    },
+    "a": {
+      "ar": "ما عنديش لائحة مؤكدة ديال اللغات اللي كتتقرا فكل مستوى. تواصل مع الإدارة على واتساب باش تتأكد من اللغات والبرنامج ديال المستوى اللي كيعنيك.",
+      "fr": "Je n'ai pas de liste confirmée des langues enseignées par niveau. Contactez l'administration sur WhatsApp pour vérifier les langues et le programme du niveau concerné.",
+      "en": "I don't have a confirmed list of languages taught at each level. Contact the administration on WhatsApp to check the languages and programme for the relevant level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "meals",
+    "kw": [
+      "مطعم",
+      "وجبات",
+      "غداء",
+      "ماكله",
+      "cantine",
+      "repas",
+      "dejeuner",
+      "canteen",
+      "lunch",
+      "meals"
+    ],
+    "q": {
+      "ar": "واش كاين مطعم أو وجبات؟",
+      "fr": "Y a-t-il une cantine ou des repas ?",
+      "en": "Is there a canteen or meal service?"
+    },
+    "a": {
+      "ar": "ما عنديش تأكيد على خدمة المطعم أو الوجبات. تأكد من الإدارة على واتساب قبل ما تعتمد عليها.",
+      "fr": "Je n'ai pas de confirmation concernant une cantine ou des repas. Vérifiez auprès de l'administration sur WhatsApp avant de vous organiser.",
+      "en": "I don't have confirmation of a canteen or meal service. Check with the administration on WhatsApp before making plans."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  },
+  {
+    "id": "age-places",
+    "kw": [
+      "سن القبول",
+      "عمر القبول",
+      "شحال من عام",
+      "باقي بلايص",
+      "مقاعد",
+      "places disponibles",
+      "age admission",
+      "quel age",
+      "admission age",
+      "how old",
+      "places available",
+      "available places"
+    ],
+    "q": {
+      "ar": "شنو سن القبول، وواش باقي بلايص؟",
+      "fr": "Quel est l'âge d'admission et reste-t-il des places ?",
+      "en": "What is the admission age, and are places available?"
+    },
+    "a": {
+      "ar": "سن القبول والمقاعد المتاحة خاصهم تأكيد من الإدارة حسب المستوى. تواصل معها على واتساب أو زور المؤسسة؛ ما نقدرش نأكد ليك القبول من هنا.",
+      "fr": "L'âge d'admission et les places disponibles doivent être confirmés par l'administration selon le niveau. Contactez-la sur WhatsApp ou visitez l'établissement. Je ne peux pas confirmer une admission ici.",
+      "en": "The administration must confirm admission ages and available places for each level. Contact them on WhatsApp or visit the school. I can't confirm admission here."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      }
+    ]
+  }
+];
+  function parentFAQ(text) {
+    var toks = tokens(text), clean = " " + toks.join(" ") + " ";
+    for (var i = 0; i < PARENT_FAQ.length; i++) {
+      var e = PARENT_FAQ[i];
+      if (Object.keys(e.q).some(function (l) { return chatText(e.q[l]) === chatText(text); })) return e;
+      for (var j = 0; j < e.kw.length; j++) {
+        var k = chatText(e.kw[j]);
+        if (k.indexOf(" ") >= 0 ? clean.indexOf(" " + k + " ") >= 0 : kwMatch(k, toks)) return e;
+      }
+    }
+    return null;
   }
 
   var CSS = ''
@@ -259,7 +642,7 @@
     + 'font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}'
     + '.npa-chip:hover{background:#1d3f66;color:#fff;border-color:#1d3f66}'
     + '.npa-input{display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #e7e2d6}'
-    + '.npa-input input{flex:1;border:1px solid #d8d2c2;border-radius:999px;padding:9px 14px;font-size:14px;font-family:inherit}'
+    + '.npa-input input{flex:1;min-width:0;border:1px solid #d8d2c2;border-radius:999px;padding:9px 14px;font-size:14px;font-family:inherit}'
     + '.npa-input input:focus{outline:2px solid #1d3f66;outline-offset:-1px}'
     + '.npa-send{border:0;background:#1d3f66;color:#fff;border-radius:999px;padding:0 16px;font-size:15px;cursor:pointer;font-family:inherit}'
     + '.npa-form{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e4dfd2;border-radius:14px;padding:12px}'
@@ -308,8 +691,7 @@
           var w = addMsg(tr(UI.mapYes), "bot");
           addActs(w, [{ label: UI.openMap, url: MAPS }]);
         });
-      } else if (item.action === "form") {
-        el.addEventListener("click", function () { addForm(); });
+
       }
       row.appendChild(el);
     });
@@ -317,38 +699,6 @@
     scrollBottom();
   }
 
-  function addForm() {
-    var wrap = document.createElement("div");
-    wrap.className = "npa-msg npa-msg--bot";
-    var f = document.createElement("div");
-    f.className = "npa-form";
-    var name = document.createElement("input");
-    name.type = "text"; name.placeholder = tr(UI.formName);
-    var level = document.createElement("select");
-    var opt0 = document.createElement("option");
-    opt0.value = ""; opt0.textContent = tr(UI.formLevel);
-    level.appendChild(opt0);
-    LEVELS.forEach(function (l) {
-      var o = document.createElement("option");
-      o.value = l; o.textContent = l;
-      level.appendChild(o);
-    });
-    var phone = document.createElement("input");
-    phone.type = "tel"; phone.placeholder = tr(UI.formPhone); phone.dir = "ltr";
-    var send = document.createElement("button");
-    send.type = "button"; send.className = "npa-act"; send.textContent = tr(UI.formSend);
-    send.addEventListener("click", function () {
-      if (!name.value.trim() || !phone.value.trim() || !level.value) { name.focus(); return; }
-      var msg = "السلام عليكم، أنا " + name.value.trim() + ". أريد الاستفسار عن التسجيل في " + level.value + ". رقم هاتفي: " + phone.value.trim() + ".";
-      window.open(WA + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
-      send.disabled = true;
-      addMsg(tr(UI.formDone), "bot");
-    });
-    f.appendChild(name); f.appendChild(level); f.appendChild(phone); f.appendChild(send);
-    wrap.appendChild(f);
-    msgs.appendChild(wrap);
-    scrollBottom();
-  }
 
   function answerEntry(e) {
     var w = addMsg(tr(e.a), "bot");
@@ -363,7 +713,8 @@
   }
 
   function reply(text) {
-    var e = findEntry(text);
+    var base = findEntry(text);
+    var e = smallTalk(text) || parentFAQ(text) || base;
     if (!e) {
       var w = addMsg(tr(UI.fallback), "bot");
       addActs(w, [{ label: UI.waBtn, url: WA }]);
