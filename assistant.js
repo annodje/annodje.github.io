@@ -132,6 +132,16 @@
       }
     },
     {
+      id: "transport",
+      kw: ["نقل", "توصيل", "حافله", "باص", "طاكسي", "transport", "bus", "navette", "shuttle"],
+      a: {
+        ar: "نعم، المؤسسة كتوفر النقل المدرسي. لأي تفاصيل، تواصل مع الإدارة على واتساب المدرسة.",
+        fr: "Oui, l'établissement propose le transport scolaire. Pour plus de détails, contactez l'administration sur WhatsApp.",
+        en: "Yes, the school offers school transport. For details, contact the administration on WhatsApp."
+      },
+      links: [{ label: UI.waBtn, url: WA }]
+    },
+    {
       id: "teachers",
       kw: ["استاذ", "اساتذه", "الاطر", "مدرس", "بيداغوجيا", "professeur", "enseignant", "pedagogie", "equipe", "teacher", "teachers", "pedagogy", "staff"],
       a: {
@@ -150,18 +160,8 @@
       }
     },
     {
-      id: "transport",
-      kw: ["نقل", "حافله", "باص", "طاكسي", "transport", "bus", "navette", "shuttle"],
-      a: {
-        ar: "نعم، المؤسسة كتوفر النقل المدرسي. لأي تفاصيل، تواصل مع الإدارة على واتساب المدرسة.",
-        fr: "Oui, l'établissement propose le transport scolaire. Pour plus de détails, contactez l'administration sur WhatsApp.",
-        en: "Yes, the school offers school transport. For details, contact the administration on WhatsApp."
-      },
-      links: [{ label: UI.waBtn, url: WA }]
-    },
-    {
       id: "educators",
-      kw: ["مربيه", "مربيات", "معلمه", "معلمات", "educatrice", "educatrices", "educator", "educators"],
+      kw: ["مربي", "مربيه", "مربيات", "معلمه", "معلمات", "educatrice", "educatrices", "educator", "educators"],
       a: {
         ar: "فالتعليم الأولي، كاينين مربيات مؤهلات وعندهن تجربة كبيرة.",
         fr: "En maternelle, il y a des éducatrices bien formées et très expérimentées.",
