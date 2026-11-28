@@ -18,12 +18,12 @@
   function tr(t) { return t[cur] !== undefined ? t[cur] : t.ar; }
 
   var UI = {
-    title: { ar: "مساعد الأولياء", fr: "Assistant parents", en: "Parent assistant" },
+    title: { ar: "المساعد الذكي", fr: "Assistant intelligent", en: "Smart assistant" },
     placeholder: { ar: "كتب سؤالك هنا...", fr: "Écrivez votre question...", en: "Type your question..." },
     greeting: {
-      ar: "مرحبا بك! أنا مساعد أولياء الأمور فموقع مؤسسة النضج. سولني على المستويات، أوقات العمل، التسجيل ولا الموقع.",
-      fr: "Bienvenue ! Je suis l'assistant des parents sur le site de l'Institution Annodje. Posez-moi vos questions sur les niveaux, les horaires, l'inscription ou l'adresse.",
-      en: "Welcome! I'm the parent assistant on the Institution Annodje website. Ask me about levels, working hours, registration or the location."
+      ar: "مرحبا بك! أنا المساعد الذكي ديال موقع مؤسسة النضج. سولني على المستويات، أوقات العمل، التسجيل ولا الموقع.",
+      fr: "Bienvenue ! Je suis l'assistant intelligent du site de l'Institution Annodje. Posez-moi vos questions sur les niveaux, les horaires, l'inscription ou l'adresse.",
+      en: "Welcome! I'm the smart assistant of the Institution Annodje website. Ask me about levels, working hours, registration or the location."
     },
     fallback: {
       ar: "سمح ليا، ما عنديش جواب مؤكد على هاد السؤال. تقدر تسول إدارة المؤسسة مباشرة على واتساب:",
