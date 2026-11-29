@@ -1,5 +1,6 @@
 /* assistant.js — مساعد أولياء الأمور | Parents helper — Institution Annodje
-   FAQ bot, no external service, no keys. Facts provided by the school only. */
+   Local FAQ helper. Answers and fallbacks from the school's own knowledge base (2026-11-29).
+   No external service, no keys, no data leaves the browser. */
 (function () {
   "use strict";
 
@@ -9,31 +10,19 @@
   var REG = "/registration.html";
 
   var cur = "ar";
-  function lang() {
-    var h = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
-    if (h === "fr" || h === "en" || h === "ar") return h;
-    try { var s = localStorage.getItem("nudge-language"); if (s === "fr" || s === "en") return s; } catch (e) {}
-    return "ar";
-  }
-  function tr(t) { return t[cur] !== undefined ? t[cur] : t.ar; }
 
   var UI = {
     title: { ar: "المساعد الذكي", fr: "Assistant intelligent", en: "Smart assistant" },
     placeholder: { ar: "كتب سؤالك هنا...", fr: "Écrivez votre question...", en: "Type your question..." },
-    greeting: {
-      ar: "مرحبا بك! أنا المساعد الذكي ديال موقع مؤسسة النضج. سولني على المستويات، أوقات العمل، التسجيل ولا الموقع.",
-      fr: "Bienvenue ! Je suis l'assistant intelligent du site de l'Institution Annodje. Posez-moi vos questions sur les niveaux, les horaires, l'inscription ou l'adresse.",
-      en: "Welcome! I'm the smart assistant of the Institution Annodje website. Ask me about levels, working hours, registration or the location."
-    },
-    fallback: {
-      ar: "سمح ليا، ما عنديش جواب مؤكد على هاد السؤال. تقدر تسول إدارة المؤسسة مباشرة على واتساب:",
-      fr: "Désolé, je n'ai pas de réponse sûre à cette question. Vous pouvez demander directement à l'administration sur WhatsApp :",
-      en: "Sorry, I don't have a reliable answer for that. You can ask the school administration directly on WhatsApp:"
-    },
     waBtn: { ar: "واتساب المدرسة", fr: "WhatsApp de l'école", en: "School WhatsApp" },
+    contactPage: { ar: "صفحة التواصل", fr: "Page de contact", en: "Contact page" },
+    regPage: { ar: "صفحة التسجيل", fr: "Page d'inscription", en: "Registration page" },
+    certPage: { ar: "طلب شهادة", fr: "Demander un certificat", en: "Request a certificate" },
+    compPage: { ar: "صفحة الشكايات والاقتراحات", fr: "Page réclamations et suggestions", en: "Complaints and suggestions page" },
+    actPage: { ar: "صفحة الأنشطة", fr: "Page des activités", en: "Activities page" },
+    siteLink: { ar: "الموقع الرسمي", fr: "Site officiel", en: "Official website" },
     yes: { ar: "نعم", fr: "Oui", en: "Yes" },
     openMap: { ar: "فتح الخريطة ↗", fr: "Ouvrir la carte ↗", en: "Open the map ↗" },
-    regPage: { ar: "صفحة التسجيل", fr: "Page d'inscription", en: "Registration page" },
     apptDone: {
       ar: "تفتح واتساب برسالة جاهزة لطلب موعد الزيارة، غير صيفطها.",
       fr: "WhatsApp s'est ouvert avec un message prêt pour demander une visite, il ne reste qu'à l'envoyer.",
@@ -43,1093 +32,2911 @@
       ar: "العنوان: ESP 2، Bd Bouakkaz، حي المحاميد، مراكش.",
       fr: "Adresse : ESP 2, Bd Bouakkaz, quartier Al Mhamid, Marrakech.",
       en: "Address: ESP 2, Bd Bouakkaz, Al Mhamid, Marrakech."
-    },
-    formBtn: { ar: "اطلب أن نتصل بك", fr: "Demander un rappel", en: "Request a call back" },
-    formName: { ar: "الاسم الكامل", fr: "Nom complet", en: "Full name" },
-    formLevel: { ar: "المستوى الدراسي", fr: "Niveau scolaire", en: "School level" },
-    formPhone: { ar: "رقم الهاتف", fr: "Numéro de téléphone", en: "Phone number" },
-    formSend: { ar: "إرسال عبر واتساب", fr: "Envoyer via WhatsApp", en: "Send via WhatsApp" },
-    formDone: {
-      ar: "تفتح واتساب برسالة فيها المعلومات ديالك، غير صيفطها وغتوصل للإدارة.",
-      fr: "WhatsApp s'est ouvert avec vos informations, il ne reste qu'à envoyer le message à l'administration.",
-      en: "WhatsApp opened with your details, just send the message to the administration."
-    },
-    chips: {
-      levels: { ar: "المستويات", fr: "Niveaux", en: "Levels" },
-      hours: { ar: "أوقات العمل", fr: "Horaires", en: "Hours" },
-      reg: { ar: "التسجيل", fr: "Inscription", en: "Registration" },
-      location: { ar: "الموقع", fr: "Adresse", en: "Location" },
-      contact: { ar: "تواصل معنا", fr: "Contact", en: "Contact" }
     }
   };
 
-  var LEVELS = ["التعليم الأولي", "التعليم الابتدائي", "التعليم الإعدادي", "التعليم الثانوي"];
-
-  var KB = [
-    {
-      id: "fees",
-      kw: ["ثمن", "مصاريف", "رسوم", "فلوس", "بشحال", "شحال", "تكلفه", "شهري", "شهريه", "واجب شهري", "mensualite", "mensuels", "monthly", "tarif", "prix", "frais", "cout", "combien", "price", "cost", "fee", "fees", "tuition", "much"],
-      a: {
-        ar: "مصاريف التسجيل: خاص تزور المؤسسة مباشرة باش تطلع عليها. ما عنديش أي ثمن نعطيك هنا.",
-        fr: "Frais d'inscription : il faut visiter l'établissement sur place pour les connaître. Je n'ai aucun prix à vous donner ici.",
-        en: "Registration fees: you need to visit the school in person to learn about them. I have no price to give you here."
-      },
-      offer: {
-        q: {
-          ar: "هل تريد أن نحجز لك موعدا لزيارة المؤسسة؟",
-          fr: "Voulez-vous que nous réservions un rendez-vous pour visiter l'établissement ?",
-          en: "Would you like us to book an appointment to visit the school?"
-        },
-        action: "appt"
-      }
-    },
-    {
-      id: "hours",
-      kw: ["اوقات", "ساعات", "الدوام", "وقت", "متي", "horaire", "heure", "heures", "ouvert", "quand", "hour", "hours", "schedule", "open", "when"],
-      a: {
-        ar: "أوقات عمل الإدارة:\n• الاثنين إلى الخميس: من 8:00 إلى 15:00\n• الجمعة: من 8:00 إلى 11:30\n• السبت: من 9:00 إلى 12:00",
-        fr: "Horaires de l’administration :\n• Lundi à jeudi : 8h00 - 15h00\n• Vendredi : 8h00 - 11h30\n• Samedi : 9h00 - 12h00",
-        en: "Administration hours:\n• Monday to Thursday: 8:00 - 15:00\n• Friday: 8:00 - 11:30\n• Saturday: 9:00 - 12:00"
-      }
-    },
-    {
-      id: "location",
-      kw: ["عنوان", "فين", "المكان", "الموقع", "خريطه", "مراكش", "adresse", "localisation", "situe", "marrakech", "ou", "address", "location", "where", "map"],
-      a: {
-        ar: "المؤسسة كاينة فحي المحاميد بمراكش، شارع بوعكاز (Bd Bouakkaz).",
-        fr: "L'établissement se trouve au quartier Al Mhamid à Marrakech, Bd Bouakkaz.",
-        en: "The school is in the Al Mhamid district of Marrakech, on Bd Bouakkaz."
-      },
-      offer: {
-        q: {
-          ar: "واش بغيتي نعطيك الموقع ديال المؤسسة؟",
-          fr: "Voulez-vous que je vous donne la localisation de l'établissement ?",
-          en: "Would you like me to give you the school's location?"
-        },
-        action: "map"
-      }
-    },
-    {
-      id: "registration",
-      kw: ["تسجيل", "نسجل", "سجل", "online registration", "inscription en ligne", "قبول", "inscription", "inscrire", "admission", "dossier", "register", "registration", "enroll", "enrol", "apply", "join"],
-      a: {
-        ar: "باش تسجل ابنك ولا ابنتك، تقدر تعمر طلب التسجيل فصفحة التسجيل على الموقع، ولا تواصل مباشرة مع إدارة المؤسسة على واتساب.",
-        fr: "Pour inscrire votre enfant, vous pouvez remplir la demande sur la page d'inscription du site, ou contacter directement l'administration sur WhatsApp.",
-        en: "To register your child, you can fill in the request on the site's registration page, or contact the administration directly on WhatsApp."
-      },
-      links: [
-        { label: UI.regPage, url: REG },
-        { label: UI.waBtn, url: WA }
-      ]
-    },
-    {
-      id: "levels",
-      kw: ["مستويات", "مستوي", "الاقسام", "سنوات", "ابتدائي", "اعدادي", "ثانوي", "اولي", "niveau", "niveaux", "primaire", "college", "lycee", "maternelle", "cycle", "level", "levels", "grade", "primary", "middle", "secondary", "preschool", "stage", "stages"],
-      a: {
-        ar: "المستويات المتوفرة فمؤسسة النضج:\n• التعليم الأولي\n• الابتدائي: من الأول إلى السادس\n• الإعدادي: من الأولى إلى الثالثة\n• الثانوي",
-        fr: "Les niveaux disponibles à l'Institution Annodje :\n• Maternelle\n• Primaire : de la 1ère à la 6ème année\n• Collège : de la 1ère à la 3ème année\n• Lycée",
-        en: "Available levels at Institution Annodje:\n• Preschool\n• Primary: grades 1 to 6\n• Middle school: years 1 to 3\n• Secondary school"
-      }
-    },
-    {
-      id: "activities",
-      kw: ["انشطه", "نشاط", "رياضه", "خرجات", "رحلات", "نوادي", "activite", "activites", "sortie", "sorties", "club", "sport", "activity", "activities", "trip", "clubs"],
-      a: {
-        ar: "المؤسسة كتدير بزاف د الأنشطة. تقدر تشوفها كلها فصفحة الأنشطة:",
-        fr: "L'établissement propose beaucoup d'activités. Vous pouvez toutes les découvrir sur la page des activités :",
-        en: "The school runs many activities. You can see them all on the activities page:"
-      },
-      links: [{ label: { ar: "صفحة الأنشطة", fr: "Page des activités", en: "Activities page" }, url: "/activities.html" }]
-    },
-    {
-      id: "certificates",
-      kw: ["شهاده", "شهادات", "وثيقه", "certificat", "certificats", "attestation", "certificate", "document"],
-      a: {
-        ar: "لطلب شهادة مدرسية، عمر الطلب فصفحة الشهادات فالموقع:",
-        fr: "Pour demander un certificat scolaire, remplissez la demande sur la page des certificats :",
-        en: "To request a school certificate, fill in the request on the certificates page:"
-      },
-      links: [{ label: { ar: "طلب شهادة", fr: "Demander un certificat", en: "Request a certificate" }, url: "/certificates.html" }]
-    },
-    {
-      id: "transport",
-      kw: ["نقل", "توصيل", "حافله", "باص", "طاكسي", "transport", "bus", "navette", "shuttle"],
-      a: {
-        ar: "نعم، المؤسسة كتوفر النقل المدرسي. لأي تفاصيل، تواصل مع الإدارة على واتساب المدرسة.",
-        fr: "Oui, l'établissement propose le transport scolaire. Pour plus de détails, contactez l'administration sur WhatsApp.",
-        en: "Yes, the school offers school transport. For details, contact the administration on WhatsApp."
-      },
-      links: [{ label: UI.waBtn, url: WA }]
-    },
-    {
-      id: "teachers",
-      kw: ["استاذ", "اساتذه", "الاطر", "مدرس", "بيداغوجيا", "professeur", "enseignant", "pedagogie", "equipe", "teacher", "teachers", "pedagogy", "staff"],
-      a: {
-        ar: "الأساتذة ديال المؤسسة متمرسون وكيستعملو البيداغوجيا الحديثة فالتدريس.",
-        fr: "Les enseignants de l'établissement sont expérimentés et utilisent la pédagogie moderne.",
-        en: "The school's teachers are experienced and use modern pedagogy."
-      }
-    },
-    {
-      id: "classrooms",
-      kw: ["قاعه", "قاعات", "شاشات", "شاشه", "طاوله", "طاولات", "مرافق", "تجهيزات", "salle", "salles", "ecran", "ecrans", "table", "equipement", "classroom", "classrooms", "screen", "screens", "desk", "desks", "facilities"],
-      a: {
-        ar: "الأقسام مجهزة بشاشات، وفي الإعدادي كل تلميذ عندو طاولة فردية.",
-        fr: "Les salles de classe sont équipées d'écrans, et au collège chaque élève dispose d'une table individuelle.",
-        en: "Classrooms are equipped with screens, and in middle school each pupil has an individual desk."
-      }
-    },
-    {
-      id: "educators",
-      kw: ["مربي", "مربيه", "مربيات", "معلمه", "معلمات", "educatrice", "educatrices", "educator", "educators"],
-      a: {
-        ar: "فالتعليم الأولي، كاينين مربيات مؤهلات وعندهن تجربة كبيرة.",
-        fr: "En maternelle, il y a des éducatrices bien formées et très expérimentées.",
-        en: "In preschool, there are well-trained, very experienced educators."
-      }
-    },
-    {
-      id: "contact",
-      kw: ["تواصل", "اتصال", "هاتف", "بريد", "ايميل", "واتساب", "contact", "telephone", "email", "mail", "whatsapp", "appeler", "phone", "call", "reach"],
-      a: {
-        ar: "تقدر تواصل مع المؤسسة:\n• واتساب: 0671979707\n• هاتف ثابت: 0524373030\n• البريد الإلكتروني: annodje.ml@gmail.com",
-        fr: "Vous pouvez contacter l'établissement :\n• WhatsApp : 0671979707\n• Fixe : 0524373030\n• E-mail : annodje.ml@gmail.com",
-        en: "You can contact the school:\n• WhatsApp: 0671979707\n• Landline: 0524373030\n• Email: annodje.ml@gmail.com"
-      },
-      links: [{ label: UI.waBtn, url: WA }],
-      form: false
-    }
-  ];
+  function lang() {
+    var h = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
+    if (h === "fr" || h === "en" || h === "ar") return h;
+    try { var s = localStorage.getItem("nudge-language"); if (s === "fr" || s === "en") return s; } catch (e) {}
+    return "ar";
+  }
+  function tr(t) { return t[cur] !== undefined ? t[cur] : t.ar; }
 
   function norm(s) {
-    return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[ً-ٰٟـ]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
   }
-  function tokens(s) { return norm(s).split(/[^a-z0-9\u0621-\u064a]+/).filter(Boolean); }
-  function kwMatch(kw, toks) {
-    var k = norm(kw), ar = /[\u0621-\u064a]/.test(k), i, t;
+  var ARZ = { "2": "a", "3": "a", "5": "kh", "6": "t", "7": "h", "8": "gh", "9": "q" };
+  function foldTok(t) {
+    if (/[a-z]/.test(t) && /[2356789]/.test(t)) return t.replace(/[2356789]/g, function (d) { return ARZ[d]; });
+    return t;
+  }
+  function tokens(s) { return norm(s).split(/[^a-z0-9ء-ي]+/).filter(Boolean).map(foldTok); }
+
+  function lev1(a, b) {
+    var la = a.length, lb = b.length, i = 0, j = 0, d = 0, t;
+    if (Math.abs(la - lb) > 1) return false;
+    if (la > lb) { t = a; a = b; b = t; la = a.length; lb = b.length; }
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) { i++; j++; }
+      else { d++; if (d > 1) return false; if (la === lb) { i++; j++; } else { j++; } }
+    }
+    if (i < la || j < lb) d++;
+    return d <= 1;
+  }
+  function tokMatch(k, toks) {
+    var ar = /[ء-ي]/.test(k), i, t;
     for (i = 0; i < toks.length; i++) {
       t = toks[i];
       if (ar) { if (k.length >= 3 ? t.indexOf(k) > -1 : t === k) return true; }
-      else { if (k.length >= 4 ? t.indexOf(k) === 0 : t === k) return true; }
+      else {
+        if (t === k) return true;
+        if (k.length >= 4 && t.indexOf(k) === 0) return true;
+        if (k.length >= 5 && Math.abs(t.length - k.length) <= 1 && lev1(t, k)) return true;
+      }
     }
     return false;
   }
-  function findEntry(text) {
-    var toks = tokens(text), best = null, bs = 0, i, j, s, e;
-    for (i = 0; i < KB.length; i++) {
-      e = KB[i]; s = 0;
-      for (j = 0; j < e.kw.length; j++) if (kwMatch(e.kw[j], toks)) s += (e.w || 1);
+
+  var RUDE = ["حمار", "كلب", "غبي", "خرا", "زبي", "قحبه", "نيك", "شرموطه", "fuck", "shit", "bitch", "merde", "putain", "connard", "salope", "khra", "zebbi", "zbi", "qahba", "kelb", "hmar", "ghabi"];
+  var PII_WORD = ["رقم", "هاتف", "نمره", "تيليفون", "عنوان", "لوكيشن", "باسوورد", "الرمز", "numero", "telephone", "adresse", "password", "phone", "code"];
+  var PII_PERSON = ["استاذ", "معلم", "مدير", "ناظر", "حارس", "سائق", "سائق", "تلميذ", "تلميذه", "ولدي", "بنتي", "ابني", "ابنتي", "prof", "professeur", "enseignant", "directeur", "directrice", "chauffeur", "eleve", "teacher", "student", "driver"];
+  var PII_ALONE = ["باسوورد", "كلمه السر", "كلمه سر", "password", "mot de passe", "passcode"];
+  var OUTSCOPE = ["طقس", "مطر", "حراره", "meteo", "weather", "rain", "temperature", "كوره", "كره القدم", "فريق", "ماتش", "مباراه", "الرجاء", "الوداد", "football", "soccer", "اخبار", "news", "actualite", "وصفه", "طبخ", "كيكه", "recette", "cuisine", "recipe", "cooking", "فيلم", "مسلسل", "سينما", "film", "movie", "serie", "cinema", "bitcoin", "crypto", "بيتكوين", "معادله", "equation", "solve", "عاصمه", "capital", "رئيس", "president", "سياسه", "politics"];
+  var SCHOOLISH = ["مدرس", "مؤسس", "مؤسس", "تلميذ", "تلاميذ", "استاذ", "معلم", "مستوي", "تسجيل", "نقل", "طوبيس", "شهاد", "وثايق", "وثائق", "وراق", "امتحان", "فرض", "غياب", "تأخر", "تأخر", "نقط", "نتايج", "نتائج", "انشطه", "نشاط", "مطعم", "قاعه", "قسم", "دعم", "قرايه", "دراسه", "توقيت", "لباس", "ادوات", "كتب", "واجب", "تمدرس", "حافله", "رحله", "نادي", "نوادي", "النضج", "ecol", "school", "classe", "niveau", "inscription", "scolar", "transport", "cantine", "devoir", "examen", "professeur", "enseignant", "eleve", "madrassa", "madrasa", "annodje"];
+
+  function anyTok(list, toks) {
+    for (var i = 0; i < list.length; i++) if (tokMatch(list[i], toks)) return true;
+    return false;
+  }
+  function anyPhrase(list, clean) {
+    for (var i = 0; i < list.length; i++) {
+      var k = tokens(list[i]).join(" ");
+      if (k && clean.indexOf(" " + k + " ") >= 0) return true;
+    }
+    return false;
+  }
+
+  function bestEntry(text, toks, clean) {
+    var joined = toks.join(" "), best = null, bs = 0;
+    for (var i = 0; i < KB.length; i++) {
+      var e = KB[i], s = 0;
+      for (var j = 0; j < e.kw.length; j++) {
+        var vt = tokens(e.kw[j]), vj = vt.join(" ");
+        if (!vj) continue;
+        if (vj === joined) s += 100;
+        else if (vt.length > 1) {
+          if (clean.indexOf(" " + vj + " ") >= 0) s += 3 + vt.length;
+          else {
+            var all = true;
+            for (var m = 0; m < vt.length; m++) if (!tokMatch(vt[m], toks)) { all = false; break; }
+            if (all) s += 2 + vt.length;
+          }
+        }
+        else if (tokMatch(vt[0], toks)) s += vt[0].length >= 4 ? 2 : 1;
+      }
       if (s > bs) { bs = s; best = e; }
     }
-    return best;
+    return bs >= 2 ? best : null;
   }
 
-  // Local everyday replies. No messages are sent or saved by this helper.
-  var SMALLTALK = [
-    { phrases: ["السلام عليكم", "سلام عليكم", "السلام", "salam alaykom", "salam alaykoum", "salam", "slm"], a: {
-      ar: "وعليكم السلام، معك المساعد الذكي، فاش نقدر نعاونك؟",
-      fr: "Wa alaykoum salam ! Je suis l'assistant intelligent. Comment puis-je vous aider ?",
-      en: "Wa alaykoum salam! I'm the smart assistant. How can I help?" } },
-    { phrases: ["كيف داير", "كيف دايرين", "كيدير", "كيداير", "كيف حالك", "كيفك", "لاباس", "لاباس عليك", "comment ca va", "ca va", "vous allez bien", "comment allez vous", "how are you", "how are you doing"], a: {
-      ar: "شكرا على سؤالك! أنا هنا باش نعاونك. شنو بغيتي تعرف على المؤسسة؟",
-      fr: "Merci de demander ! Je suis là pour vous aider. Que souhaitez-vous savoir sur l'établissement ?",
-      en: "Thanks for asking! I'm here to help. What would you like to know about the school?" } },
-    { phrases: ["شكرا", "شكرا بزاف", "شكرا لك", "شكرا ليك", "شكرا جزيلا", "بارك الله فيك", "الله يحفظك", "جزاك الله خيرا", "merci", "merci beaucoup", "merci bien", "thanks", "thank you", "thanks a lot", "thank you so much"], a: {
-      ar: "العفو، مرحبا بك! إلا عندك شي سؤال آخر على المؤسسة أنا هنا.",
-      fr: "Avec plaisir ! Je suis là si vous avez une autre question sur l'établissement.",
-      en: "You're welcome! I'm here if you have another question about the school." } },
-    { phrases: ["مع السلامه", "مع السلامة", "بسلامه", "بسلامة", "الى اللقاء", "وداعا", "الله يعاونك", "au revoir", "a bientot", "bonne journee", "bonne soiree", "goodbye", "bye", "see you", "have a nice day"], a: {
-      ar: "بالسلامة، نهارك مبروك! مرحبا بك فأي وقت.",
-      fr: "Au revoir et bonne journée ! À bientôt.",
-      en: "Goodbye and have a lovely day! You're welcome back anytime." } },
-    { phrases: ["شكون نتا", "شكون انت", "من انت", "شنو سميتك", "qui es tu", "qui etes vous", "tu es qui", "who are you", "what is your name", "what s your name"], a: {
-      ar: "أنا المساعد الذكي ديال موقع مؤسسة النضج. نقدر نعاونك بالمعلومات المتوفرة على المؤسسة، ونوجهك للإدارة إلا ما لقيتش جواب مؤكد.",
-      fr: "Je suis l'assistant intelligent du site de l'Institution Annodje. Je réponds à partir des informations disponibles sur l'établissement et vous dirige vers l'administration si besoin.",
-      en: "I'm the smart assistant on the Institution Annodje website. I use the available school information and direct you to the administration when I don't have a reliable answer." } },
-    { phrases: ["مرحبا", "اهلا", "اهلا وسهلا", "سلام", "bonjour", "bonsoir", "salut", "hello", "hi", "hey"], a: {
-      ar: "مرحبا بك! معك المساعد الذكي، فاش نقدر نعاونك؟",
-      fr: "Bonjour ! Je suis l'assistant intelligent. Comment puis-je vous aider ?",
-      en: "Hello! I'm the smart assistant. How can I help?" } },
-    { phrases: ["صباح الخير", "صباح النور", "good morning"], a: {
-      ar: "صباح النور! فاش نقدر نعاونك اليوم؟", fr: "Bonjour ! Comment puis-je vous aider aujourd'hui ?", en: "Good morning! How can I help today?" } },
-    { phrases: ["مساء الخير", "مساء النور", "good evening"], a: {
-      ar: "مساء النور! فاش نقدر نعاونك؟", fr: "Bonsoir ! Comment puis-je vous aider ?", en: "Good evening! How can I help?" } },
-    { phrases: ["واخا", "حاضر", "مزيان", "تمام", "حسنا", "ok", "okay", "d accord", "tres bien", "parfait", "got it", "all right"], a: {
-      ar: "واخا! إلا بغيتي شي معلومة أخرى على المؤسسة، سولني.", fr: "D'accord ! N'hésitez pas à poser une autre question sur l'établissement.", en: "All right! You can ask me another question about the school anytime." } }
-  ];
-  function chatText(text) { return tokens(text).join(" "); }
-  function smallTalk(text) {
-    var clean = chatText(text);
-    for (var i = 0; i < SMALLTALK.length; i++) {
-      for (var j = 0; j < SMALLTALK[i].phrases.length; j++) {
-        if (clean === chatText(SMALLTALK[i].phrases[j])) return SMALLTALK[i];
-      }
-    }
-    return null;
-  }
-
-  var PARENT_FAQ = [
+  var KB = [
   {
-    "id": "documents",
+    "id": "s2-0",
     "kw": [
-      "وثائق",
-      "وثيقه",
-      "documents",
-      "الوثايق",
-      "وراق",
-      "اوراق",
-      "وثيقه للتسجيل",
-      "documents inscription",
-      "documents pour",
-      "pieces",
-      "papiers",
-      "registration documents",
-      "documents needed",
-      "enrolment documents",
-      "documents do",
-      "paperwork"
+      "السلام عليكم",
+      "سلام",
+      "أهلا",
+      "مرحبا",
+      "صباح الخير",
+      "مساء الخير",
+      "Salam",
+      "Slt",
+      "Bonjour",
+      "Bonsoir",
+      "Hello",
+      "Hi",
+      "hello",
+      "hi",
+      "good morning",
+      "good evening",
+      "hey",
+      "salam"
     ],
-    "q": {
-      "ar": "شنو الوثائق المطلوبة للتسجيل؟",
-      "fr": "Quels documents faut-il pour l'inscription ?",
-      "en": "What documents are needed for registration?"
-    },
     "a": {
-      "ar": "ما عنديش لائحة مؤكدة ديال وثائق التسجيل. تواصل مع الإدارة على واتساب أو زور المؤسسة باش تاخذ اللائحة الصحيحة.",
-      "fr": "Je n'ai pas de liste confirmée des documents d'inscription. Contactez l'administration sur WhatsApp ou visitez l'établissement pour obtenir la bonne liste.",
-      "en": "I don't have a confirmed list of registration documents. Contact the administration on WhatsApp or visit the school for the correct list."
+      "ar": "مرحباً بكم في مؤسسة النضج للتربية والتعليم الخصوصي. أنا مساعدكم الذكي، كيف يمكنني مساعدتكم اليوم؟",
+      "fr": "Bienvenue à l'Institution Annodje, établissement d'enseignement privé. Je suis votre assistant intelligent, comment puis-je vous aider aujourd'hui ?",
+      "en": "Welcome to Institution Annodje, a private education school. I am your smart assistant, how can I help you today?"
+    },
+    "links": []
+  },
+  {
+    "id": "s2-1",
+    "kw": [
+      "لباس",
+      "كيف حالك",
+      "كيداير",
+      "Labas",
+      "Ça va",
+      "how are you",
+      "labas"
+    ],
+    "a": {
+      "ar": "بخير، شكراً لكم. يسعدني مساعدتكم والإجابة عن استفساراتكم المتعلقة بالمؤسسة.",
+      "fr": "Très bien, merci. Je serai ravi de vous aider et de répondre à vos questions sur l'établissement.",
+      "en": "I'm well, thank you. I'm happy to help and answer your questions about the school."
+    },
+    "links": []
+  },
+  {
+    "id": "s2-2",
+    "kw": [
+      "شكون نتا",
+      "من أنت",
+      "واش نتا روبو",
+      "C'est qui",
+      "Qui es-tu",
+      "who are you",
+      "your name"
+    ],
+    "a": {
+      "ar": "أنا المساعد الذكي لمؤسسة النضج، أساعدكم في الحصول على المعلومات المتعلقة بالتسجيل والتمدرس والنقل والخدمات المدرسية.",
+      "fr": "Je suis l'assistant intelligent de l'Institution Annodje. Je vous aide à obtenir des informations sur l'inscription, la scolarité, le transport et les services scolaires.",
+      "en": "I am the smart assistant of Institution Annodje. I help you get information about registration, schooling, transport and school services."
+    },
+    "links": []
+  },
+  {
+    "id": "s2-3",
+    "kw": [
+      "شكراً",
+      "شكرا بزاف",
+      "بارك الله فيك",
+      "Merci",
+      "Chokran",
+      "Thanks",
+      "thanks",
+      "thank you",
+      "chokran",
+      "shokran"
+    ],
+    "a": {
+      "ar": "العفو، يسعدنا خدمتكم دائماً.",
+      "fr": "Avec plaisir, nous sommes toujours heureux de vous servir.",
+      "en": "You're welcome, we are always happy to help."
+    },
+    "links": []
+  },
+  {
+    "id": "s2-4",
+    "kw": [
+      "بسلامة",
+      "مع السلامة",
+      "إلى اللقاء",
+      "Bye",
+      "Au revoir",
+      "bye",
+      "goodbye",
+      "see you",
+      "bslama",
+      "beslama",
+      "salam"
+    ],
+    "a": {
+      "ar": "شكراً لزيارتكم موقع مؤسسة النضج، نتمنى لكم يوماً سعيداً.",
+      "fr": "Merci de votre visite sur le site de l'Institution Annodje, nous vous souhaitons une excellente journée.",
+      "en": "Thank you for visiting the Institution Annodje website, we wish you a pleasant day."
+    },
+    "links": []
+  },
+  {
+    "id": "s3-0",
+    "kw": [
+      "شكون نتوما",
+      "عرفني بالمؤسسة",
+      "معلومات عن المدرسة",
+      "Présentation de l'école",
+      "Qui êtes-vous",
+      "about the school",
+      "school information",
+      "presentation"
+    ],
+    "a": {
+      "ar": "نحن مؤسسة النضج للتربية والتعليم الخصوصي، نسعى إلى توفير بيئة تعليمية وتربوية مناسبة تساعد المتعلمين على النجاح والتطور.",
+      "fr": "Nous sommes l'Institution Annodje, un établissement d'enseignement privé. Nous nous efforçons d'offrir un environnement éducatif adapté qui aide les apprenants à réussir et à progresser.",
+      "en": "We are Institution Annodje, a private education school. We strive to provide a suitable learning environment that helps learners succeed and grow."
+    },
+    "links": []
+  },
+  {
+    "id": "s3-1",
+    "kw": [
+      "شنو سميت المدرسة",
+      "اسم المؤسسة",
+      "Nom de l'école",
+      "Smiyat madrassa",
+      "school name"
+    ],
+    "a": {
+      "ar": "مؤسسة النضج للتربية والتعليم الخصوصي – Institution Annodje.",
+      "fr": "مؤسسة النضج للتربية والتعليم الخصوصي – Institution Annodje.",
+      "en": "مؤسسة النضج للتربية والتعليم الخصوصي – Institution Annodje."
+    },
+    "links": []
+  },
+  {
+    "id": "s3-2",
+    "kw": [
+      "واش مدرسة خاصة",
+      "واش مدرسة خصوصية",
+      "École privée",
+      "Wach madrassa khossa",
+      "private school"
+    ],
+    "a": {
+      "ar": "نعم، مؤسسة النضج مؤسسة للتربية والتعليم الخصوصي.",
+      "fr": "Oui, l'Institution Annodje est un établissement d'enseignement privé.",
+      "en": "Yes, Institution Annodje is a private education school."
+    },
+    "links": []
+  },
+  {
+    "id": "s3-3",
+    "kw": [
+      "شنو الأهداف ديالكم",
+      "ما أهداف المؤسسة",
+      "Objectifs de l'école",
+      "objectives",
+      "goals"
+    ],
+    "a": {
+      "ar": "نسعى إلى تنمية المعارف والمهارات والقيم التربوية لدى المتعلمين، وتشجيعهم على النجاح والاستقلالية.",
+      "fr": "Nous cherchons à développer les connaissances, les compétences et les valeurs éducatives des apprenants, et à les encourager vers la réussite et l'autonomie.",
+      "en": "We aim to develop learners' knowledge, skills and educational values, and to encourage them toward success and independence."
+    },
+    "links": []
+  },
+  {
+    "id": "s3-4",
+    "kw": [
+      "علاش نختاركم",
+      "علاش نسجل عندكم",
+      "Pourquoi choisir votre école",
+      "why choose",
+      "why this school"
+    ],
+    "a": {
+      "ar": "تسعى مؤسسة النضج إلى توفير تعليم ذي جودة وبيئة تربوية مناسبة، مع الاهتمام بالتعلم والسلوك وتطور المتعلمين.",
+      "fr": "L'Institution Annodje s'efforce d'offrir un enseignement de qualité et un environnement éducatif adapté, avec une attention portée à l'apprentissage, au comportement et au développement des apprenants.",
+      "en": "Institution Annodje strives to provide quality teaching and a suitable educational environment, with attention to learning, behavior and learners' development."
+    },
+    "links": []
+  },
+  {
+    "id": "s3-5",
+    "kw": [
+      "الموقع الإلكتروني",
+      "Site web",
+      "رابط الموقع",
+      "Site internet",
+      "website",
+      "official site",
+      "link"
+    ],
+    "a": {
+      "ar": "يمكنكم زيارة موقعنا الرسمي عبر الرابط: https://annodje.github.io/",
+      "fr": "Vous pouvez visiter notre site officiel via le lien : https://annodje.github.io/",
+      "en": "You can visit our official website at: https://annodje.github.io/"
+    },
+    "links": [
+      {
+        "label": "UI.siteLink",
+        "url": "https://annodje.github.io/"
+      }
+    ]
+  },
+  {
+    "id": "s4-0",
+    "kw": [
+      "شنو المستويات عندكم",
+      "شنو كتقريو",
+      "Les niveaux scolaires",
+      "Chno les niveaux",
+      "levels",
+      "grades",
+      "which levels"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع إدارة المؤسسة للتعرف على جميع المستويات الدراسية المتوفرة.",
+      "fr": "Veuillez contacter l'administration de l'établissement pour découvrir tous les niveaux scolaires disponibles.",
+      "en": "Please contact the school administration to learn about all available levels."
     },
     "links": [
       {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "year-start",
+    "id": "s4-1",
     "kw": [
-      "كيبدا العام",
-      "يبدا العام",
-      "كتبدا الدراسه",
-      "دخول مدرسي",
-      "الدخول المدرسي",
-      "بدايه الدراسه",
-      "تبدا القرايه",
-      "كتبدا القرايه",
-      "تبدا الدراسه",
-      "rentree",
-      "debut des cours",
-      "school year start",
-      "term start",
-      "school start",
-      "classes start"
+      "واش عندكم الروض",
+      "التعليم الأولي",
+      "Maternelle",
+      "Préscolaire",
+      "Kayn rawd",
+      "preschool",
+      "kindergarten"
     ],
-    "q": {
-      "ar": "فوقاش كيبدا العام الدراسي؟",
-      "fr": "Quand a lieu la rentrée ?",
-      "en": "When does the school year start?"
-    },
     "a": {
-      "ar": "تاريخ الدخول المدرسي ما عنديش مؤكد. سول الإدارة على واتساب على التاريخ الخاص بالمستوى ديال ولدك أو بنتك.",
-      "fr": "Je n'ai pas de date de rentrée confirmée. Demandez à l'administration sur WhatsApp la date pour le niveau de votre enfant.",
-      "en": "I don't have a confirmed start date. Ask the administration on WhatsApp for the date for your child's level."
+      "ar": "يرجى الاستفسار لدى الإدارة عن أقسام التعليم الأولي والمقاعد المتوفرة.",
+      "fr": "Veuillez vous renseigner auprès de l'administration sur les classes de maternelle et les places disponibles.",
+      "en": "Please ask the administration about preschool classes and available places."
     },
     "links": [
       {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "uniform",
+    "id": "s4-2",
     "kw": [
-      "زي",
-      "وزره",
-      "وزرات",
-      "مئزر",
-      "uniforme",
-      "tenue",
-      "blouse",
+      "واش عندكم الابتدائي",
+      "Primaire",
+      "Kayn ibtida2i",
+      "primary",
+      "elementary"
+    ],
+    "a": {
+      "ar": "يمكنكم التواصل مع الإدارة لمعرفة تفاصيل أقسام التعليم الابتدائي.",
+      "fr": "Vous pouvez contacter l'administration pour connaître les détails des classes du primaire.",
+      "en": "You can contact the administration for details about primary school classes."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s4-3",
+    "kw": [
+      "واش عندكم الإعدادي",
+      "الكوليج",
+      "Collège",
+      "Kayn i3dadi",
+      "middle school"
+    ],
+    "a": {
+      "ar": "يمكنكم التواصل مع الإدارة لمعرفة تفاصيل أقسام التعليم الإعدادي والتسجيل بها.",
+      "fr": "Vous pouvez contacter l'administration pour connaître les détails des classes de collège et les modalités d'inscription.",
+      "en": "You can contact the administration for details about middle school classes and registration."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s4-4",
+    "kw": [
+      "واش عندكم الثانوي",
+      "الليسي",
+      "Lycée",
+      "Kayn lycée",
+      "high school",
+      "secondary"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للتأكد من توفر المستوى الثانوي المطلوب.",
+      "fr": "Veuillez contacter l'administration pour vérifier la disponibilité du niveau lycée souhaité.",
+      "en": "Please contact the administration to confirm the availability of the desired secondary level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s4-5",
+    "kw": [
+      "شحال عدد التلاميذ فالقسم",
+      "Effectif par classe",
+      "Nombre d'élèves",
+      "class size",
+      "how many students"
+    ],
+    "a": {
+      "ar": "يختلف عدد التلاميذ حسب القسم والمستوى الدراسي. يرجى الاستفسار لدى الإدارة.",
+      "fr": "Le nombre d'élèves varie selon la classe et le niveau scolaire. Veuillez vous renseigner auprès de l'administration.",
+      "en": "Class size varies by class and level. Please ask the administration."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s4-6",
+    "kw": [
+      "شنو اللغات اللي كتقريو",
+      "Les langues enseignées",
+      "languages taught",
+      "which languages"
+    ],
+    "a": {
+      "ar": "يمكنكم التواصل مع الإدارة للتعرف على البرنامج الدراسي واللغات المدرسة حسب المستوى.",
+      "fr": "Vous pouvez contacter l'administration pour découvrir le programme et les langues enseignées selon le niveau.",
+      "en": "You can contact the administration to learn about the curriculum and languages taught by level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-0",
+    "kw": [
+      "بغيت نسجل ولدي",
+      "بغيت نسجل بنتي",
+      "التسجيل",
+      "Inscription",
+      "Bghit nsjel",
+      "Inscrire mon enfant",
+      "register my child",
+      "enroll my child",
+      "registration",
+      "enroll"
+    ],
+    "a": {
+      "ar": "يسعدنا انضمام أبنائكم إلى مؤسسة النضج. يرجى التواصل مع الإدارة للتعرف على إجراءات التسجيل والمقاعد المتوفرة.",
+      "fr": "Nous sommes ravis d'accueillir vos enfants à l'Institution Annodje. Veuillez contacter l'administration pour connaître les procédures d'inscription et les places disponibles.",
+      "en": "We are glad to welcome your children to Institution Annodje. Please contact the administration to learn about registration procedures and available places."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-1",
+    "kw": [
+      "بغيت نقرا عندكم",
+      "بغيت نلتحق بالمؤسسة",
+      "Admission",
+      "Rejoindre votre école",
+      "join the school",
+      "admission"
+    ],
+    "a": {
+      "ar": "مرحباً بكم في مؤسسة النضج. يرجى تحديد المستوى الدراسي المطلوب والتواصل مع الإدارة لاستكمال إجراءات الالتحاق.",
+      "fr": "Bienvenue à l'Institution Annodje. Veuillez préciser le niveau souhaité et contacter l'administration pour compléter les démarches d'admission.",
+      "en": "Welcome to Institution Annodje. Please specify the desired level and contact the administration to complete the admission process."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-2",
+    "kw": [
+      "واش التسجيل مفتوح",
+      "واش باقي التسجيل",
+      "Inscriptions ouvertes",
+      "Wach tsjil ba9i",
+      "registration open",
+      "still open"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع إدارة المؤسسة للتأكد من وضعية التسجيل وتوفر المقاعد.",
+      "fr": "Veuillez contacter l'administration de l'établissement pour vérifier l'état des inscriptions et la disponibilité des places.",
+      "en": "Please contact the school administration to check the registration status and place availability."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-3",
+    "kw": [
+      "واش باقي البلايص",
+      "واش كاين بلاصة",
+      "Places disponibles",
+      "Kayna blassa",
+      "places available",
+      "seats available"
+    ],
+    "a": {
+      "ar": "يختلف توفر المقاعد حسب المستوى الدراسي. يرجى التواصل مع الإدارة للتأكد من إمكانية التسجيل.",
+      "fr": "La disponibilité des places varie selon le niveau scolaire. Veuillez contacter l'administration pour vérifier la possibilité d'inscription.",
+      "en": "Place availability varies by level. Please contact the administration to confirm whether registration is possible."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-4",
+    "kw": [
+      "شنو شروط التسجيل",
+      "شروط القبول",
+      "Conditions d'admission",
+      "Chourout tsjil",
+      "admission requirements",
+      "conditions"
+    ],
+    "a": {
+      "ar": "تحدد شروط الالتحاق حسب المستوى الدراسي ووضعية التلميذ. يرجى التواصل مع الإدارة لمعرفة التفاصيل.",
+      "fr": "Les conditions d'admission dépendent du niveau scolaire et de la situation de l'élève. Veuillez contacter l'administration pour connaître les détails.",
+      "en": "Admission conditions depend on the level and the pupil's situation. Please contact the administration for details."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-5",
+    "kw": [
+      "شنو الوثائق المطلوبة",
+      "شنو الوراق",
+      "Dossier d'inscription",
+      "Documents nécessaires",
+      "required documents",
+      "documents needed"
+    ],
+    "a": {
+      "ar": "يمكنكم الحصول على اللائحة الرسمية للوثائق المطلوبة من إدارة المؤسسة.",
+      "fr": "Vous pouvez obtenir la liste officielle des documents requis auprès de l'administration de l'établissement.",
+      "en": "You can get the official list of required documents from the school administration."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-6",
+    "kw": [
+      "واش كاين امتحان الدخول",
+      "اختبار القبول",
+      "Test d'admission",
+      "entrance exam",
+      "admission test"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة إجراءات القبول وما إذا كان المستوى المطلوب يتطلب اختباراً.",
+      "fr": "Veuillez contacter l'administration pour connaître les procédures d'admission et savoir si le niveau souhaité exige un test.",
+      "en": "Please contact the administration to learn about admission procedures and whether the desired level requires a test."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-7",
+    "kw": [
+      "بغيت نحول ولدي عندكم",
+      "تغيير المدرسة",
+      "Transfert scolaire",
+      "Changement d'école",
+      "transfer",
+      "change school"
+    ],
+    "a": {
+      "ar": "نرحب بطلبكم. يرجى التواصل مع الإدارة لدراسة إمكانية انتقال التلميذ إلى المؤسسة.",
+      "fr": "Nous accueillons votre demande avec plaisir. Veuillez contacter l'administration pour étudier la possibilité de transfert de l'élève vers l'établissement.",
+      "en": "We welcome your request. Please contact the administration to study the possibility of transferring the pupil to the school."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-8",
+    "kw": [
+      "واش نقدر نسجل وسط العام",
+      "التسجيل خلال السنة",
+      "Inscription en cours d'année",
+      "mid-year registration",
+      "register during the year"
+    ],
+    "a": {
+      "ar": "تتم دراسة طلبات الالتحاق خلال الموسم الدراسي حسب توفر المقاعد وشروط القبول.",
+      "fr": "Les demandes d'admission en cours d'année scolaire sont étudiées selon la disponibilité des places et les conditions d'admission.",
+      "en": "Mid-year admission requests are reviewed according to place availability and admission conditions."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      }
+    ]
+  },
+  {
+    "id": "s5-9",
+    "kw": [
+      "بغيت نعاود نسجل",
+      "إعادة التسجيل",
+      "Réinscription",
+      "re-registration",
+      "renew registration"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع إدارة المؤسسة لاستكمال إجراءات إعادة التسجيل.",
+      "fr": "Veuillez contacter l'administration de l'établissement pour compléter les démarches de réinscription.",
+      "en": "Please contact the school administration to complete the re-registration process."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-10",
+    "kw": [
+      "واش نقدر نسجل أونلاين",
+      "Inscription en ligne",
+      "التسجيل الإلكتروني",
+      "online registration",
+      "register online"
+    ],
+    "a": {
+      "ar": "يرجى زيارة الموقع الرسمي والتواصل مع الإدارة لمعرفة إمكانية التسجيل الإلكتروني.",
+      "fr": "Veuillez visiter le site officiel et contacter l'administration pour connaître la possibilité d'inscription en ligne.",
+      "en": "Please visit the official website and contact the administration to learn whether online registration is possible."
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s5-11",
+    "kw": [
+      "واش نقدر نزور المدرسة قبل التسجيل",
+      "Visite de l'école",
+      "Bghit nzor madrassa",
+      "visit the school",
+      "school visit"
+    ],
+    "a": {
+      "ar": "يسعدنا استقبالكم. يرجى التواصل مع الإدارة لترتيب زيارة للمؤسسة.",
+      "fr": "Nous serons ravis de vous accueillir. Veuillez contacter l'administration pour organiser une visite de l'établissement.",
+      "en": "We will be glad to welcome you. Please contact the administration to arrange a school visit."
+    },
+    "offer": {
+      "q": {
+        "ar": "هل تريد حجز موعد لزيارة المؤسسة عبر واتساب؟",
+        "fr": "Voulez-vous réserver une visite de l'établissement via WhatsApp ?",
+        "en": "Would you like to book a school visit via WhatsApp?"
+      },
+      "action": "appt"
+    },
+    "links": [
+      {
+        "label": UI.regPage,
+        "url": REG
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-0",
+    "kw": [
+      "شحال الشهر",
+      "شحال القراية",
+      "شحال كتخلصو",
+      "Ch7al chhar",
+      "Mensualités",
+      "Prix",
+      "Tarifs",
+      "monthly fees",
+      "how much per month",
+      "fees",
+      "tuition"
+    ],
+    "a": {
+      "ar": "لمعرفة واجبات التمدرس الشهرية، يرجى التواصل مع الإدارة وتحديد المستوى الدراسي المطلوب.",
+      "fr": "Pour connaître les mensualités de scolarité, veuillez contacter l'administration en précisant le niveau souhaité.",
+      "en": "To learn the monthly school fees, please contact the administration and specify the desired level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-1",
+    "kw": [
+      "شحال التسجيل",
+      "ثمن التسجيل",
+      "Ch7al tsjil",
+      "Frais d'inscription",
+      "registration fee",
+      "registration price"
+    ],
+    "a": {
+      "ar": "يمكنكم الاستفسار لدى الإدارة عن رسوم التسجيل الخاصة بالمستوى المطلوب.",
+      "fr": "Vous pouvez vous renseigner auprès de l'administration sur les frais d'inscription du niveau souhaité.",
+      "en": "You can ask the administration about the registration fees for the desired level."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-2",
+    "kw": [
+      "شحال الثمن ديال العام كامل",
+      "Prix annuel",
+      "Frais annuels",
+      "annual price",
+      "yearly fees",
+      "annual cost"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للحصول على تفاصيل التكلفة السنوية للتمدرس.",
+      "fr": "Veuillez contacter l'administration pour obtenir les détails du coût annuel de la scolarité.",
+      "en": "Please contact the administration for details of the annual schooling cost."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-3",
+    "kw": [
+      "شحال التسجيل والقراية والنقل",
+      "الثمن الكامل",
+      "Tarif complet",
+      "Pack scolaire",
+      "total cost",
+      "full price",
+      "package price"
+    ],
+    "a": {
+      "ar": "يرجى تحديد المستوى الدراسي والخدمات المطلوبة للحصول على تفاصيل التكلفة الإجمالية.",
+      "fr": "Veuillez préciser le niveau scolaire et les services souhaités pour obtenir les détails du coût total.",
+      "en": "Please specify the school level and the services you need to get the total cost details."
+    },
+    "links": []
+  },
+  {
+    "id": "s6-4",
+    "kw": [
+      "واش كاين تخفيض",
+      "Réduction",
+      "Remise",
+      "Promotion",
+      "Takhfid",
+      "discount",
+      "reduction"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة إمكانية الاستفادة من التخفيضات.",
+      "fr": "Veuillez contacter l'administration pour savoir s'il est possible de bénéficier de réductions.",
+      "en": "Please contact the administration to find out whether any discounts are available."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-5",
+    "kw": [
+      "عندي جوج ولاد",
+      "تخفيض الإخوة",
+      "Réduction frères et sœurs",
+      "sibling discount",
+      "two children"
+    ],
+    "a": {
+      "ar": "يرجى الاستفسار لدى الإدارة عن إمكانية الاستفادة من تخفيض خاص بالإخوة.",
+      "fr": "Veuillez vous renseigner auprès de l'administration sur la possibilité de bénéficier d'une réduction pour les frères et sœurs.",
+      "en": "Please ask the administration about a possible sibling discount."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-6",
+    "kw": [
+      "كيفاش نخلص",
+      "طريقة الأداء",
+      "Mode de paiement",
+      "Kifach nkhless",
+      "payment methods",
+      "how to pay"
+    ],
+    "a": {
+      "ar": "يمكنكم التواصل مع الإدارة للتعرف على طرق أداء واجبات التمدرس.",
+      "fr": "Vous pouvez contacter l'administration pour connaître les moyens de paiement des frais de scolarité.",
+      "en": "You can contact the administration to learn about the payment methods for school fees."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-7",
+    "kw": [
+      "واش نقدر نخلص بالتقسيط",
+      "Paiement par tranches",
+      "Paiement échelonné",
+      "installments",
+      "pay in installments"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة إمكانية الأداء بالتقسيط.",
+      "fr": "Veuillez contacter l'administration pour savoir si le paiement en plusieurs tranches est possible.",
+      "en": "Please contact the administration to find out whether payment in installments is possible."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s6-8",
+    "kw": [
+      "بغيت وصل الأداء",
+      "Reçu",
+      "Facture",
+      "وصل الخلاص",
+      "receipt",
+      "invoice",
+      "payment receipt"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لطلب وصل أداء واجبات التمدرس.",
+      "fr": "Veuillez contacter l'administration pour demander un reçu de paiement des frais de scolarité.",
+      "en": "Please contact the administration to request a payment receipt for school fees."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-0",
+    "kw": [
+      "واش عندكم النقل",
+      "واش كاين الطوبيس",
+      "النقل المدرسي",
+      "Transport scolaire",
+      "Kayn transport",
+      "Bus scolaire",
+      "school transport",
+      "school bus",
+      "bus"
+    ],
+    "a": {
+      "ar": "نعم، توفر مؤسسة النضج خدمة النقل المدرسي لفائدة التلاميذ.",
+      "fr": "Oui, l'Institution Annodje propose un service de transport scolaire pour les élèves.",
+      "en": "Yes, Institution Annodje offers a school transport service for pupils."
+    },
+    "links": []
+  },
+  {
+    "id": "s7-1",
+    "kw": [
+      "شحال الطوبيس",
+      "شحال النقل",
+      "ثمن النقل المدرسي",
+      "Tarif transport",
+      "Ch7al transport",
+      "transport price",
+      "bus fare",
+      "transport cost"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة تعريفة النقل المدرسي.",
+      "fr": "Veuillez contacter l'administration pour connaître le tarif du transport scolaire.",
+      "en": "Please contact the administration to learn the school transport fare."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-2",
+    "kw": [
+      "واش الطوبيس كيوصل للحي ديالنا",
+      "واش كدوزو من عندنا",
+      "Zones desservies",
+      "Circuit transport",
+      "transport zones",
+      "bus route"
+    ],
+    "a": {
+      "ar": "يرجى تحديد الحي الذي تقطنون فيه والتواصل مع الإدارة للتأكد من توفر خدمة النقل المدرسي بمنطقتكم.",
+      "fr": "Veuillez indiquer votre quartier et contacter l'administration pour vérifier si le transport scolaire dessert votre zone.",
+      "en": "Please indicate your neighborhood and contact the administration to check whether school transport serves your area."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-3",
+    "kw": [
+      "كيفاش نسجل فالنقل",
+      "Inscription transport",
+      "التسجيل ف الطوبيس",
+      "register for transport",
+      "transport registration"
+    ],
+    "a": {
+      "ar": "يمكنكم تقديم طلب الاستفادة من خدمة النقل المدرسي لدى إدارة المؤسسة.",
+      "fr": "Vous pouvez déposer une demande pour bénéficier du transport scolaire auprès de l'administration de l'établissement.",
+      "en": "You can submit a request for the school transport service to the school administration."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-4",
+    "kw": [
+      "فوقاش كيجي الطوبيس",
+      "توقيت النقل",
+      "Horaires transport",
+      "transport schedule",
+      "bus time"
+    ],
+    "a": {
+      "ar": "يمكنكم الحصول على توقيت النقل المدرسي حسب المسار من الإدارة.",
+      "fr": "Vous pouvez obtenir les horaires du transport scolaire selon l'itinéraire auprès de l'administration.",
+      "en": "You can get the transport schedule for your route from the administration."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-5",
+    "kw": [
+      "الطوبيس تأخر",
+      "النقل ماجاش",
+      "Retard du bus",
+      "Bus en retard",
+      "bus late",
+      "transport late"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مباشرة مع إدارة المؤسسة للاستفسار عن وضعية النقل المدرسي.",
+      "fr": "Veuillez contacter directement l'administration de l'établissement pour vous renseigner sur la situation du transport scolaire.",
+      "en": "Please contact the school administration directly to ask about the school transport situation."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-6",
+    "kw": [
+      "ولدي ما ركبش فالطوبيس",
+      "فاتنا النقل",
+      "Bus raté",
+      "missed the bus"
+    ],
+    "a": {
+      "ar": "يرجى إبلاغ الإدارة لتنسيق الإجراءات المناسبة.",
+      "fr": "Veuillez informer l'administration afin de coordonner les mesures appropriées.",
+      "en": "Please inform the administration so the appropriate arrangements can be coordinated."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-7",
+    "kw": [
+      "بغيت نحبس النقل",
+      "إلغاء النقل المدرسي",
+      "Annulation transport",
+      "cancel transport",
+      "stop transport"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لتقديم طلب إلغاء الاشتراك في النقل المدرسي.",
+      "fr": "Veuillez contacter l'administration pour déposer une demande d'annulation de l'abonnement au transport scolaire.",
+      "en": "Please contact the administration to submit a cancellation request for the school transport subscription."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-8",
+    "kw": [
+      "بغيت نبدل عنوان النقل",
+      "Changement d'adresse transport",
+      "change transport address"
+    ],
+    "a": {
+      "ar": "يرجى إبلاغ الإدارة بالعنوان الجديد لدراسة إمكانية تعديل مسار النقل.",
+      "fr": "Veuillez informer l'administration de la nouvelle adresse afin d'étudier la possibilité de modifier l'itinéraire du transport.",
+      "en": "Please inform the administration of the new address so they can study whether the transport route can be adjusted."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s7-9",
+    "kw": [
+      "واش النقل آمن",
+      "Sécurité du transport scolaire",
+      "transport safety",
+      "safe transport"
+    ],
+    "a": {
+      "ar": "سلامة التلاميذ أمر أساسي. يمكنكم التواصل مع الإدارة لمعرفة إجراءات السلامة المعتمدة في النقل المدرسي.",
+      "fr": "La sécurité des élèves est essentielle. Vous pouvez contacter l'administration pour connaître les mesures de sécurité appliquées au transport scolaire.",
+      "en": "Pupils' safety is essential. You can contact the administration to learn about the safety measures applied to school transport."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s8-0",
+    "kw": [
+      "عطيني النمرة",
+      "رقم الهاتف",
+      "Téléphone",
+      "Contact",
+      "Numéro",
+      "Nmra",
+      "phone number",
+      "contact number"
+    ],
+    "a": {
+      "ar": "يمكنكم الحصول على أرقام التواصل الرسمية عبر موقع المؤسسة: https://annodje.github.io/",
+      "fr": "Vous pouvez trouver les numéros de contact officiels sur le site de l'établissement : https://annodje.github.io/",
+      "en": "You can find the official contact numbers on the school's website: https://annodje.github.io/"
+    },
+    "links": []
+  },
+  {
+    "id": "s8-1",
+    "kw": [
+      "واتساب",
+      "WhatsApp",
+      "بغيت نراسلكم",
+      "Watsap",
+      "whatsapp",
+      "message you"
+    ],
+    "a": {
+      "ar": "يرجى استخدام وسيلة التواصل عبر واتساب المنشورة في الموقع الرسمي للمؤسسة.",
+      "fr": "Veuillez utiliser le moyen de contact WhatsApp publié sur le site officiel de l'établissement.",
+      "en": "Please use the WhatsApp contact method published on the school's official website."
+    },
+    "links": []
+  },
+  {
+    "id": "s8-2",
+    "kw": [
+      "فين كاينة المدرسة",
+      "العنوان",
+      "Fin kayna",
+      "Adresse",
+      "Localisation",
+      "address",
+      "where is the school",
+      "location"
+    ],
+    "a": {
+      "ar": "يمكنكم الاطلاع على عنوان المؤسسة ومعلومات الوصول إليها عبر الموقع الرسمي.",
+      "fr": "Vous pouvez consulter l'adresse de l'établissement et les informations d'accès sur le site officiel.",
+      "en": "You can view the school's address and access information on the official website."
+    },
+    "links": [
+      {
+        "label": UI.openMap,
+        "url": MAPS
+      }
+    ]
+  },
+  {
+    "id": "s8-3",
+    "kw": [
+      "بغيت اللوكيشن",
+      "GPS",
+      "Google Maps",
+      "موقع المدرسة",
+      "gps",
+      "google maps",
+      "map"
+    ],
+    "a": {
+      "ar": "يرجى زيارة الموقع الرسمي للمؤسسة للحصول على معلومات الموقع الجغرافي.",
+      "fr": "Veuillez visiter le site officiel de l'établissement pour obtenir les informations de localisation géographique.",
+      "en": "Please visit the school's official website for the geographic location information."
+    },
+    "links": [
+      {
+        "label": UI.openMap,
+        "url": MAPS
+      }
+    ]
+  },
+  {
+    "id": "s8-4",
+    "kw": [
+      "الإيميل",
+      "Gmail",
+      "Email",
+      "البريد الإلكتروني",
+      "email",
+      "mail"
+    ],
+    "a": {
+      "ar": "يمكنكم الاطلاع على البريد الإلكتروني الرسمي في صفحة التواصل بالموقع.",
+      "fr": "Vous pouvez trouver l'e-mail officiel sur la page de contact du site.",
+      "en": "You can find the official email on the site's contact page."
+    },
+    "links": []
+  },
+  {
+    "id": "s8-5",
+    "kw": [
+      "فوقاش كتحلو",
+      "توقيت الإدارة",
+      "Horaires d'ouverture",
+      "opening hours",
+      "working hours",
+      "when open"
+    ],
+    "a": {
+      "ar": "يرجى الاطلاع على توقيت عمل الإدارة عبر الموقع الرسمي أو التواصل معها مباشرة.",
+      "fr": "Veuillez consulter les horaires de l'administration sur le site officiel ou la contacter directement.",
+      "en": "Please check the administration's working hours on the official website or contact it directly."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s8-6",
+    "kw": [
+      "واش خدامين السبت",
+      "Samedi ouvert",
+      "open saturday",
+      "saturday"
+    ],
+    "a": {
+      "ar": "يرجى التأكد من توقيت عمل الإدارة يوم السبت عبر قنوات التواصل الرسمية.",
+      "fr": "Veuillez vérifier les horaires de l'administration le samedi via les canaux de contact officiels.",
+      "en": "Please confirm the administration's Saturday hours through the official contact channels."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s8-7",
+    "kw": [
+      "بغيت نهضر مع المدير",
+      "مقابلة المدير",
+      "Contacter le directeur",
+      "meet the director",
+      "director"
+    ],
+    "a": {
+      "ar": "يمكنكم التواصل مع الإدارة لتقديم طلب لقاء المدير.",
+      "fr": "Vous pouvez contacter l'administration pour déposer une demande de rencontre avec le directeur.",
+      "en": "You can contact the administration to request a meeting with the director."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s8-8",
+    "kw": [
+      "بغيت موعد",
+      "ناخد موعد",
+      "Rendez-vous",
+      "RDV",
+      "appointment",
+      "book appointment"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لترتيب موعد مناسب.",
+      "fr": "Veuillez contacter l'administration pour convenir d'un rendez-vous.",
+      "en": "Please contact the administration to arrange an appointment."
+    },
+    "offer": {
+      "q": {
+        "ar": "هل تريد حجز موعد لزيارة المؤسسة عبر واتساب؟",
+        "fr": "Voulez-vous réserver une visite de l'établissement via WhatsApp ?",
+        "en": "Would you like to book a school visit via WhatsApp?"
+      },
+      "action": "appt"
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s8-9",
+    "kw": [
+      "بغيت نهضر مع شي واحد",
+      "مساعد حقيقي",
+      "Agent humain",
+      "human agent",
+      "real person",
+      "talk to someone"
+    ],
+    "a": {
+      "ar": "يمكنكم التواصل مباشرة مع إدارة المؤسسة عبر وسائل التواصل الرسمية المنشورة في الموقع.",
+      "fr": "Vous pouvez contacter directement l'administration de l'établissement via les moyens de contact officiels publiés sur le site.",
+      "en": "You can contact the school administration directly through the official contact methods published on the site."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s9-0",
+    "kw": [
+      "بغيت شهادة مدرسية",
+      "شهادة التمدرس",
+      "Certificat de scolarité",
+      "Attestation scolaire",
+      "school certificate",
+      "attestation"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع إدارة المؤسسة أو استخدام خدمة طلب الشهادات إن كانت متاحة عبر الموقع الرسمي.",
+      "fr": "Veuillez contacter l'administration de l'établissement ou utiliser le service de demande de certificats s'il est disponible sur le site officiel.",
+      "en": "Please contact the school administration or use the certificate request service if available on the official website."
+    },
+    "links": [
+      {
+        "label": "UI.certPage",
+        "url": "/certificates.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s9-1",
+    "kw": [
+      "بغيت بيان النقط",
+      "النقط",
+      "Bulletin de notes",
+      "Relevé de notes",
+      "grades",
+      "report card",
+      "grade report"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للحصول على بيان النقط الخاص بالتلميذ.",
+      "fr": "Veuillez contacter l'administration pour obtenir le relevé de notes de l'élève.",
+      "en": "Please contact the administration to obtain the pupil's grade report."
+    },
+    "links": [
+      {
+        "label": "UI.certPage",
+        "url": "/certificates.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s9-2",
+    "kw": [
+      "شهادة المغادرة",
+      "بغيت شهادة الانتقال",
+      "Certificat de départ",
+      "leaving certificate",
+      "departure certificate"
+    ],
+    "a": {
+      "ar": "يرجى تقديم طلب شهادة المغادرة لدى إدارة المؤسسة.",
+      "fr": "Veuillez déposer une demande de certificat de départ auprès de l'administration de l'établissement.",
+      "en": "Please submit a leaving certificate request to the school administration."
+    },
+    "links": [
+      {
+        "label": "UI.certPage",
+        "url": "/certificates.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s9-3",
+    "kw": [
+      "فوقاش توجد الشهادة",
+      "مدة تسليم الشهادة",
+      "Délai de délivrance",
+      "when ready",
+      "delivery time"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة موعد تسليم الوثيقة المطلوبة.",
+      "fr": "Veuillez contacter l'administration pour connaître la date de remise du document demandé.",
+      "en": "Please contact the administration to find out when the requested document will be delivered."
+    },
+    "links": [
+      {
+        "label": "UI.certPage",
+        "url": "/certificates.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s9-4",
+    "kw": [
+      "واش الشهادة مجانية",
+      "Prix attestation",
+      "Frais certificat",
+      "certificate price",
+      "certificate free"
+    ],
+    "a": {
+      "ar": "يرجى الاستفسار لدى الإدارة عن الرسوم المحتملة للوثيقة المطلوبة.",
+      "fr": "Veuillez vous renseigner auprès de l'administration sur les frais éventuels du document demandé.",
+      "en": "Please ask the administration about any possible fees for the requested document."
+    },
+    "links": [
+      {
+        "label": "UI.certPage",
+        "url": "/certificates.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s9-5",
+    "kw": [
+      "بغيت ملف ولدي",
+      "الملف المدرسي",
+      "Dossier scolaire",
+      "school file",
+      "school record"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع إدارة المؤسسة لتقديم طلب الحصول على الملف المدرسي.",
+      "fr": "Veuillez contacter l'administration de l'établissement pour déposer une demande d'obtention du dossier scolaire.",
+      "en": "Please contact the school administration to request the school record file."
+    },
+    "links": [
+      {
+        "label": "UI.certPage",
+        "url": "/certificates.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s10-0",
+    "kw": [
+      "ولدي غاب",
+      "بنتي غابت",
+      "الغياب",
+      "Absence",
+      "Ghyab",
+      "absent",
+      "absence"
+    ],
+    "a": {
+      "ar": "يرجى إبلاغ إدارة المؤسسة بغياب التلميذ وسبب الغياب.",
+      "fr": "Veuillez informer l'administration de l'établissement de l'absence de l'élève et de son motif.",
+      "en": "Please inform the school administration of the pupil's absence and its reason."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s10-1",
+    "kw": [
+      "ولدي مريض",
+      "بنتي مريضة",
+      "Malade",
+      "Marid",
+      "sick",
+      "ill"
+    ],
+    "a": {
+      "ar": "نتمنى له الشفاء العاجل. يرجى إبلاغ إدارة المؤسسة بالغياب.",
+      "fr": "Nous lui souhaitons un prompt rétablissement. Veuillez informer l'administration de l'absence.",
+      "en": "We wish them a speedy recovery. Please inform the administration of the absence."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s10-2",
+    "kw": [
+      "ولدي غادي يتأخر",
+      "التأخر",
+      "Retard",
+      "T2akhor",
+      "late",
+      "will be late"
+    ],
+    "a": {
+      "ar": "يرجى إبلاغ الإدارة بالتأخر والوقت المتوقع لوصول التلميذ.",
+      "fr": "Veuillez informer l'administration du retard et de l'heure d'arrivée prévue de l'élève.",
+      "en": "Please inform the administration of the delay and the pupil's expected arrival time."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s10-3",
+    "kw": [
+      "بغيت نبرر الغياب",
+      "تبرير الغياب",
+      "Justification d'absence",
+      "justify absence",
+      "absence note"
+    ],
+    "a": {
+      "ar": "يرجى تقديم مبرر الغياب إلى إدارة المؤسسة وفق الإجراءات المعتمدة.",
+      "fr": "Veuillez présenter le justificatif d'absence à l'administration selon les procédures en vigueur.",
+      "en": "Please submit the absence justification to the school administration according to the established procedures."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s10-4",
+    "kw": [
+      "واش ولدي حاضر",
+      "واش بنتي غابت",
+      "Présence de mon enfant",
+      "is my child present",
+      "attendance"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للتحقق من حضور التلميذ، حفاظاً على خصوصية المعلومات المدرسية.",
+      "fr": "Veuillez contacter l'administration pour vérifier la présence de l'élève, dans le respect de la confidentialité des informations scolaires.",
+      "en": "Please contact the administration to check the pupil's attendance, in order to protect the privacy of school information."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s10-5",
+    "kw": [
+      "بغيت نخرج ولدي بكري",
+      "Sortie anticipée",
+      "Autorisation de sortie",
+      "early pickup",
+      "leave early"
+    ],
+    "a": {
+      "ar": "يرجى التنسيق مسبقاً مع إدارة المؤسسة لطلب الإذن بالمغادرة.",
+      "fr": "Veuillez vous coordonner à l'avance avec l'administration pour demander l'autorisation de sortie anticipée.",
+      "en": "Please coordinate in advance with the school administration to request permission for early pickup."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-0",
+    "kw": [
+      "ولدي نسى الدفتر",
+      "نسيان الأدوات",
+      "Oubli du cahier",
+      "forgot notebook",
+      "forgot supplies"
+    ],
+    "a": {
+      "ar": "ننصح بمساعدة التلميذ على إعداد محفظته مسبقاً والتواصل مع الأستاذ عند الحاجة.",
+      "fr": "Nous conseillons d'aider l'élève à préparer son cartable à l'avance et de contacter l'enseignant si besoin.",
+      "en": "We advise helping the pupil prepare their schoolbag in advance and contacting the teacher when needed."
+    },
+    "links": []
+  },
+  {
+    "id": "s11-1",
+    "kw": [
+      "ولدي مادارش التمارين",
+      "عدم إنجاز الواجبات",
+      "Devoirs non faits",
+      "homework not done"
+    ],
+    "a": {
+      "ar": "ننصح بمراجعة الواجبات مع التلميذ والتواصل مع الأستاذ لمعرفة أسباب عدم إنجازها.",
+      "fr": "Nous conseillons de revoir les devoirs avec l'élève et de contacter l'enseignant pour comprendre les raisons de leur non-réalisation.",
+      "en": "We advise reviewing the homework with the pupil and contacting the teacher to understand why it was not done."
+    },
+    "links": []
+  },
+  {
+    "id": "s11-2",
+    "kw": [
+      "بنتي ضعيفة فالقراية",
+      "صعوبات التعلم",
+      "Difficultés scolaires",
+      "learning difficulties",
+      "weak at school"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الأستاذ والإدارة لدراسة الصعوبات وتحديد سبل المواكبة المناسبة.",
+      "fr": "Veuillez contacter l'enseignant et l'administration pour étudier les difficultés et définir l'accompagnement adapté.",
+      "en": "Please contact the teacher and the administration to study the difficulties and determine the appropriate support."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-3",
+    "kw": [
+      "ولدي ماكيفهمش الدروس",
+      "Problème de compréhension",
+      "does not understand lessons"
+    ],
+    "a": {
+      "ar": "ننصح بالتواصل مع الأستاذ المعني لتحديد الصعوبات ومساعدة التلميذ على تجاوزها.",
+      "fr": "Nous conseillons de contacter l'enseignant concerné afin d'identifier les difficultés et d'aider l'élève à les surmonter.",
+      "en": "We advise contacting the teacher concerned to identify the difficulties and help the pupil overcome them."
+    },
+    "links": []
+  },
+  {
+    "id": "s11-4",
+    "kw": [
+      "ولدي ماكيبغيش يقرا",
+      "manque de motivation",
+      "not motivated",
+      "refuses to study"
+    ],
+    "a": {
+      "ar": "من المهم تشجيع التلميذ وفهم أسباب فقدان الرغبة في التعلم، بالتنسيق مع الأسرة والأستاذ.",
+      "fr": "Il est important d'encourager l'élève et de comprendre les raisons de sa perte de motivation, en coordination avec la famille et l'enseignant.",
+      "en": "It is important to encourage the pupil and understand the reasons for the loss of motivation, in coordination with the family and the teacher."
+    },
+    "links": []
+  },
+  {
+    "id": "s11-5",
+    "kw": [
+      "ولدي كيشوش فالقسم",
+      "مشاكل السلوك",
+      "Problème de comportement",
+      "behavior problem",
+      "misbehaves"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الأستاذ والإدارة لدراسة الوضع ومواكبة التلميذ تربوياً.",
+      "fr": "Veuillez contacter l'enseignant et l'administration pour étudier la situation et accompagner l'élève sur le plan éducatif.",
+      "en": "Please contact the teacher and the administration to study the situation and support the pupil educationally."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-6",
+    "kw": [
+      "ولدي تعرض للتنمر",
+      "بنتي كيضايقوها",
+      "Harcèlement scolaire",
+      "Bullying",
+      "bullying",
+      "bullied",
+      "bully",
+      "harassed",
+      "harass"
+    ],
+    "a": {
+      "ar": "نرجو إبلاغ الإدارة فوراً بتفاصيل الواقعة عبر قناة تواصل خاصة لاتخاذ الإجراءات المناسبة وحماية التلميذ.",
+      "fr": "Veuillez informer immédiatement l'administration des détails de l'incident via un canal de communication privé, afin de prendre les mesures appropriées et de protéger l'élève.",
+      "en": "Please immediately inform the administration of the details of the incident through a private communication channel, so appropriate measures can be taken and the pupil protected."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-7",
+    "kw": [
+      "ولدي تضارب",
+      "شجار بين التلاميذ",
+      "Bagarre",
+      "fight",
+      "fighting"
+    ],
+    "a": {
+      "ar": "يرجى إبلاغ الإدارة بالواقعة لدراسة الوضع واتخاذ الإجراءات التربوية المناسبة.",
+      "fr": "Veuillez informer l'administration de l'incident afin d'étudier la situation et de prendre les mesures éducatives appropriées.",
+      "en": "Please inform the administration of the incident so the situation can be reviewed and appropriate educational measures taken."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-8",
+    "kw": [
+      "ضاعت لولدي شي حاجة",
+      "حاجة ضايعة",
+      "Objet perdu",
+      "lost item",
+      "lost something"
+    ],
+    "a": {
+      "ar": "يرجى إبلاغ الإدارة ووصف الشيء المفقود للمساعدة في البحث عنه.",
+      "fr": "Veuillez informer l'administration et décrire l'objet perdu pour aider à le retrouver.",
+      "en": "Please inform the administration and describe the lost item to help find it."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-9",
+    "kw": [
+      "ولدي نسى المحفظة",
+      "Cartable oublié",
+      "forgot schoolbag"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للاستفسار عن المحفظة.",
+      "fr": "Veuillez contacter l'administration pour vous renseigner sur le cartable.",
+      "en": "Please contact the administration to ask about the schoolbag."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s11-10",
+    "kw": [
+      "بغيت نعرف المستوى ديال ولدي",
+      "متابعة التلميذ",
+      "Suivi scolaire",
+      "child progress",
+      "child level",
+      "follow up"
+    ],
+    "a": {
+      "ar": "يمكنكم طلب لقاء مع الأستاذ المعني للاطلاع على تقدم التلميذ ومستواه الدراسي.",
+      "fr": "Vous pouvez demander un rendez-vous avec l'enseignant concerné pour suivre les progrès et le niveau de l'élève.",
+      "en": "You can request a meeting with the teacher concerned to review the pupil's progress and level."
+    },
+    "links": []
+  },
+  {
+    "id": "s11-11",
+    "kw": [
+      "بغيت نهضر مع الأستاذ",
+      "مقابلة الأستاذ",
+      "Contacter le professeur",
+      "talk to the teacher",
+      "meet the teacher"
+    ],
+    "a": {
+      "ar": "يرجى التنسيق مع الإدارة لترتيب التواصل مع الأستاذ المعني.",
+      "fr": "Veuillez vous coordonner avec l'administration pour organiser une communication avec l'enseignant concerné.",
+      "en": "Please coordinate with the administration to arrange communication with the teacher concerned."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s12-0",
+    "kw": [
+      "فوقاش الفروض",
+      "توقيت الامتحانات",
+      "Dates des examens",
+      "Contrôles",
+      "exam dates",
+      "test dates",
+      "exams"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة أو الأستاذ المعني لمعرفة مواعيد الفروض والامتحانات.",
+      "fr": "Veuillez contacter l'administration ou l'enseignant concerné pour connaître les dates des contrôles et des examens.",
+      "en": "Please contact the administration or the teacher concerned to learn the dates of tests and exams."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s12-1",
+    "kw": [
+      "بغيت برنامج الفروض",
+      "Planning des contrôles",
+      "exam schedule",
+      "test planning"
+    ],
+    "a": {
+      "ar": "يمكنكم طلب برنامج الفروض الخاص بالمستوى الدراسي من الإدارة.",
+      "fr": "Vous pouvez demander le calendrier des contrôles de votre niveau auprès de l'administration.",
+      "en": "You can request the test schedule for your level from the administration."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s12-2",
+    "kw": [
+      "ولدي غاب فالفرض",
+      "Examen manqué",
+      "Contrôle raté",
+      "missed exam",
+      "absent at test"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الأستاذ والإدارة لمعرفة الإجراءات المعتمدة في هذه الحالة.",
+      "fr": "Veuillez contacter l'enseignant et l'administration pour connaître les procédures appliquées dans ce cas.",
+      "en": "Please contact the teacher and the administration to learn the procedures applied in this case."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s12-3",
+    "kw": [
+      "فوقاش النقط",
+      "النتائج",
+      "Résultats scolaires",
+      "results",
+      "grades out"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة موعد الإعلان عن النتائج.",
+      "fr": "Veuillez contacter l'administration pour connaître la date d'annonce des résultats.",
+      "en": "Please contact the administration to find out when the results will be announced."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s12-4",
+    "kw": [
+      "عندي مشكل فالنقطة",
+      "مراجعة النقطة",
+      "Réclamation de note",
+      "grade problem",
+      "grade review"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الأستاذ المعني أو الإدارة لدراسة طلب المراجعة.",
+      "fr": "Veuillez contacter l'enseignant concerné ou l'administration pour étudier la demande de révision.",
+      "en": "Please contact the teacher concerned or the administration to review the grade revision request."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s13-0",
+    "kw": [
+      "واش كتديرو الأنشطة",
+      "الأنشطة المدرسية",
+      "Activités scolaires",
+      "activities",
+      "school activities"
+    ],
+    "a": {
+      "ar": "يمكنكم متابعة أخبار الأنشطة التربوية والثقافية عبر الموقع الرسمي للمؤسسة.",
+      "fr": "Vous pouvez suivre les actualités des activités éducatives et culturelles sur le site officiel de l'établissement.",
+      "en": "You can follow news of educational and cultural activities on the school's official website."
+    },
+    "links": [
+      {
+        "label": "UI.actPage",
+        "url": "/activities.html"
+      }
+    ]
+  },
+  {
+    "id": "s13-1",
+    "kw": [
+      "واش عندكم الرياضة",
+      "Sport",
+      "Activités sportives",
+      "sports",
+      "sport"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة الأنشطة الرياضية المبرمجة.",
+      "fr": "Veuillez contacter l'administration pour connaître les activités sportives programmées.",
+      "en": "Please contact the administration to learn about the scheduled sports activities."
+    },
+    "links": [
+      {
+        "label": "UI.actPage",
+        "url": "/activities.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s13-2",
+    "kw": [
+      "واش كتديرو الرحلات",
+      "الرحلات المدرسية",
+      "Sorties scolaires",
+      "Excursions",
+      "trips",
+      "school trips",
+      "excursions"
+    ],
+    "a": {
+      "ar": "يمكنكم الاستفسار لدى الإدارة عن الرحلات المدرسية المبرمجة وشروط المشاركة.",
+      "fr": "Vous pouvez vous renseigner auprès de l'administration sur les sorties scolaires programmées et les conditions de participation.",
+      "en": "You can ask the administration about scheduled school trips and participation conditions."
+    },
+    "links": [
+      {
+        "label": "UI.actPage",
+        "url": "/activities.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s13-3",
+    "kw": [
+      "واش عندكم النوادي",
+      "Clubs scolaires",
+      "Club",
+      "clubs"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للاطلاع على النوادي والأنشطة المتاحة.",
+      "fr": "Veuillez contacter l'administration pour découvrir les clubs et activités disponibles.",
+      "en": "Please contact the administration to discover the available clubs and activities."
+    },
+    "links": [
+      {
+        "label": "UI.actPage",
+        "url": "/activities.html"
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s13-4",
+    "kw": [
+      "فين نشوف الصور",
+      "صور الأنشطة",
+      "Galerie photos",
+      "Photos",
+      "photos",
+      "gallery"
+    ],
+    "a": {
+      "ar": "يمكنكم متابعة الصور والأخبار المنشورة عبر الموقع الرسمي للمؤسسة.",
+      "fr": "Vous pouvez suivre les photos et actualités publiées sur le site officiel de l'établissement.",
+      "en": "You can follow the photos and news published on the school's official website."
+    },
+    "links": [
+      {
+        "label": "UI.actPage",
+        "url": "/activities.html"
+      }
+    ]
+  },
+  {
+    "id": "s13-5",
+    "kw": [
+      "واش كتديرو الحفلات",
+      "الاحتفالات",
+      "Fêtes scolaires",
+      "parties",
+      "celebrations",
+      "events"
+    ],
+    "a": {
+      "ar": "يمكنكم متابعة إعلانات المؤسسة لمعرفة الاحتفالات والمناسبات المبرمجة.",
+      "fr": "Vous pouvez suivre les annonces de l'établissement pour connaître les fêtes et événements programmés.",
+      "en": "You can follow the school's announcements to learn about scheduled celebrations and events."
+    },
+    "links": [
+      {
+        "label": "UI.actPage",
+        "url": "/activities.html"
+      }
+    ]
+  },
+  {
+    "id": "s14-0",
+    "kw": [
+      "واش كاين الدعم",
+      "دروس الدعم",
+      "Cours de soutien",
+      "Soutien scolaire",
+      "tutoring",
+      "support classes"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة برامج الدعم المدرسي المتاحة.",
+      "fr": "Veuillez contacter l'administration pour connaître les programmes de soutien scolaire disponibles.",
+      "en": "Please contact the administration to learn about the available tutoring programs."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s14-1",
+    "kw": [
+      "واش عندكم المطعم",
+      "Cantine",
+      "Restauration scolaire",
+      "canteen",
+      "cafeteria",
+      "lunch"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للتأكد من توفر خدمة الإطعام المدرسي.",
+      "fr": "Veuillez contacter l'administration pour vérifier la disponibilité du service de restauration scolaire.",
+      "en": "Please contact the administration to check whether the school canteen service is available."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s14-2",
+    "kw": [
+      "استعمال الزمن",
+      "التوقيت المدرسي",
+      "Emploi du temps",
+      "EDT",
+      "timetable",
+      "schedule"
+    ],
+    "a": {
+      "ar": "يرجى تحديد المستوى والقسم والتواصل مع الإدارة للحصول على استعمال الزمن.",
+      "fr": "Veuillez préciser le niveau et la classe, puis contacter l'administration pour obtenir l'emploi du temps.",
+      "en": "Please specify the level and class, then contact the administration to get the timetable."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s14-3",
+    "kw": [
+      "فوقاش الدخول",
+      "وقت الخروج",
+      "Horaires scolaires",
+      "school hours",
+      "start time",
+      "end time"
+    ],
+    "a": {
+      "ar": "يختلف التوقيت المدرسي حسب المستوى والقسم. يرجى التواصل مع الإدارة لمعرفة التوقيت المعتمد.",
+      "fr": "Les horaires varient selon le niveau et la classe. Veuillez contacter l'administration pour connaître les horaires appliqués.",
+      "en": "School hours vary by level and class. Please contact the administration to learn the applied hours."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s14-4",
+    "kw": [
+      "واش غدا عطلة",
+      "العطل المدرسية",
+      "Vacances scolaires",
+      "Jour férié",
+      "holidays",
+      "vacation",
+      "day off"
+    ],
+    "a": {
+      "ar": "يرجى متابعة إعلانات المؤسسة أو التواصل مع الإدارة للتأكد من مواعيد العطل.",
+      "fr": "Veuillez suivre les annonces de l'établissement ou contacter l'administration pour confirmer les dates des vacances.",
+      "en": "Please follow the school's announcements or contact the administration to confirm holiday dates."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s14-5",
+    "kw": [
+      "واش عندكم لباس موحد",
+      "الزي المدرسي",
+      "Uniforme scolaire",
       "uniform",
       "dress code"
     ],
-    "q": {
-      "ar": "واش كاين زي مدرسي؟",
-      "fr": "Y a-t-il un uniforme ?",
-      "en": "Is there a school uniform?"
-    },
     "a": {
-      "ar": "الوزرة المدرسية فيها شعار المؤسسة.",
-      "fr": "La blouse scolaire porte le logo de l'établissement.",
-      "en": "The school smock carries the school's logo."
+      "ar": "يرجى الاستفسار لدى الإدارة عن متطلبات اللباس المدرسي.",
+      "fr": "Veuillez vous renseigner auprès de l'administration sur les exigences concernant la tenue scolaire.",
+      "en": "Please ask the administration about the school dress requirements."
     },
     "links": [
       {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "homework",
+    "id": "s14-6",
     "kw": [
-      "واجبات منزليه",
-      "فروض منزليه",
-      "متابعه",
-      "تتبع",
-      "واجبات",
-      "devoirs",
-      "suivi scolaire",
-      "suivi des",
-      "homework",
-      "follow up",
-      "progress"
+      "شنو الأدوات المطلوبة",
+      "لائحة الكتب",
+      "Fournitures scolaires",
+      "Liste des fournitures",
+      "school supplies",
+      "book list"
     ],
-    "q": {
-      "ar": "كيفاش كتكون الواجبات والمتابعة؟",
-      "fr": "Comment se passent les devoirs et le suivi ?",
-      "en": "How are homework and progress followed up?"
-    },
     "a": {
-      "ar": "ما عنديش تفاصيل مؤكدة على تنظيم الواجبات وتتبع التلاميذ. سول الإدارة على طريقة المتابعة والتواصل الخاصة بالمستوى اللي كيعنيك.",
-      "fr": "Je n'ai pas de détails confirmés sur les devoirs et le suivi des élèves. Demandez à l'administration les modalités pour le niveau concerné.",
-      "en": "I don't have confirmed details about homework or pupil progress updates. Ask the administration how follow-up works for the relevant level."
+      "ar": "يمكنكم الحصول على لائحة الكتب والأدوات المدرسية من الإدارة حسب المستوى الدراسي.",
+      "fr": "Vous pouvez obtenir la liste des livres et fournitures scolaires auprès de l'administration selon le niveau.",
+      "en": "You can get the list of books and school supplies from the administration according to the level."
     },
     "links": [
       {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "parent-teacher",
+    "id": "s15-0",
     "kw": [
-      "نتواصل مع الاستاذ",
-      "نتواصل مع الأستاذ",
-      "تواصل مع الاستاذ",
-      "لقاء مع الاستاذ",
-      "نتواصل مع الاساتذه",
-      "نهضر مع الاستاذ",
-      "التواصل مع الاساتذه",
-      "لقاء الاساتذه",
-      "اجتماع الاباء",
-      "reunion parents",
-      "contacter un enseignant",
-      "contacter les enseignants",
-      "parler au professeur",
-      "parent teacher",
-      "contact a teacher",
-      "contact the teacher",
-      "talk to a teacher",
-      "meet the teacher"
+      "بغيت ندير شكاية",
+      "عندي مشكل",
+      "Réclamation",
+      "Chikaya",
+      "complaint",
+      "problem",
+      "reclamation"
     ],
-    "q": {
-      "ar": "كيفاش نتواصل مع الأستاذ؟",
-      "fr": "Comment contacter un enseignant ?",
-      "en": "How can I contact a teacher?"
-    },
     "a": {
-      "ar": "باش تعرف طريقة التواصل مع الأستاذ أو تطلب لقاء، تواصل مع إدارة المؤسسة على واتساب. ما عنديش مواعيد مؤكدة للقاءات.",
-      "fr": "Contactez l'administration sur WhatsApp pour connaître la procédure ou demander un rendez-vous avec un enseignant. Je n'ai pas d'horaires de réunion confirmés.",
-      "en": "Contact the administration on WhatsApp to ask how to contact a teacher or request a meeting. I don't have confirmed meeting times."
+      "ar": "نأسف لوجود مشكلة. يرجى التواصل مع إدارة المؤسسة لتقديم شكايتكم ودراسة الموضوع.",
+      "fr": "Nous sommes désolés pour ce problème. Veuillez contacter l'administration de l'établissement pour déposer votre réclamation et étudier le sujet.",
+      "en": "We are sorry about this problem. Please contact the school administration to submit your complaint and review the matter."
     },
     "links": [
       {
+        "label": "UI.compPage",
+        "url": "/complaints.html"
+      },
+      {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "transport-details",
+    "id": "s15-1",
     "kw": [
-      "نقل",
-      "حافله",
-      "توصيل",
-      "transport",
-      "bus",
-      "navette",
-      "shuttle"
+      "بغيت نقدم اقتراح",
+      "عندي فكرة",
+      "Suggestion",
+      "Proposition",
+      "suggestion",
+      "idea"
     ],
-    "q": {
-      "ar": "واش كاين النقل، وشنو المسارات ديالو؟",
-      "fr": "Y a-t-il un transport scolaire et quels sont les trajets ?",
-      "en": "Is there school transport, and what routes does it cover?"
-    },
     "a": {
-      "ar": "نعم، المؤسسة كتوفر النقل المدرسي. المسارات، مناطق التغطية، المواعيد والشروط خاصك تتأكد منها مباشرة مع الإدارة على واتساب.",
-      "fr": "Oui, l'établissement propose le transport scolaire. Vérifiez directement avec l'administration sur WhatsApp les trajets, les zones desservies, les horaires et les conditions.",
-      "en": "Yes, the school offers school transport. Confirm routes, coverage areas, times and conditions directly with the administration on WhatsApp."
+      "ar": "نرحب باقتراحاتكم الهادفة إلى تطوير خدمات المؤسسة، ويمكنكم مشاركتها مع الإدارة.",
+      "fr": "Nous accueillons vos suggestions visant à améliorer les services de l'établissement, et vous pouvez les partager avec l'administration.",
+      "en": "We welcome your suggestions to improve the school's services, and you can share them with the administration."
     },
     "links": [
       {
+        "label": "UI.compPage",
+        "url": "/complaints.html"
+      },
+      {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "safety",
+    "id": "s15-2",
     "kw": [
-      "سلامه",
-      "امن",
-      "حراسه",
-      "مراقبه",
-      "خروج التلاميذ",
-      "securite",
-      "surveillance",
-      "safety",
-      "security",
-      "pickup",
-      "pick up",
-      "collect my child"
+      "بغيت نعطي رأيي",
+      "تقييم المدرسة",
+      "Avis",
+      "Témoignage",
+      "feedback",
+      "review",
+      "opinion"
     ],
-    "q": {
-      "ar": "كيفاش كتنظم السلامة وخروج التلاميذ؟",
-      "fr": "Quelles sont les règles de sécurité et de sortie ?",
-      "en": "What are the safety and child collection rules?"
-    },
     "a": {
-      "ar": "ما عنديش تفاصيل مؤكدة على إجراءات السلامة وتسليم التلاميذ عند الخروج. الإدارة تقدر توضح ليك الإجراءات والأشخاص المسموح ليهم ياخذو الطفل؛ تواصل معها على واتساب.",
-      "fr": "Je n'ai pas de détails confirmés sur la sécurité et la sortie des élèves. Demandez à l'administration sur WhatsApp les procédures et les règles concernant les personnes autorisées à récupérer un enfant.",
-      "en": "I don't have confirmed safety or child collection procedures. Ask the administration on WhatsApp about the procedures and who may collect a child."
+      "ar": "نشكركم على اهتمامكم. يمكنكم مشاركة رأيكم وتجربتكم مع إدارة المؤسسة.",
+      "fr": "Nous vous remercions de votre intérêt. Vous pouvez partager votre avis et votre expérience avec l'administration de l'établissement.",
+      "en": "Thank you for your interest. You can share your opinion and experience with the school administration."
     },
     "links": [
       {
+        "label": "UI.compPage",
+        "url": "/complaints.html"
+      },
+      {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "languages",
+    "id": "s15-3",
     "kw": [
-      "لغات",
-      "لغه",
-      "فرنسيه",
-      "انجليزيه",
-      "langues",
-      "langue enseignee",
-      "languages",
-      "language taught",
-      "teach english",
-      "teach french"
+      "ماعجباتنيش الخدمة",
+      "Je ne suis pas satisfait",
+      "not satisfied",
+      "unhappy"
     ],
-    "q": {
-      "ar": "شنو اللغات اللي كتقريو؟",
-      "fr": "Quelles langues sont enseignées ?",
-      "en": "Which languages are taught?"
-    },
     "a": {
-      "ar": "ما عنديش لائحة مؤكدة ديال اللغات اللي كتتقرا فكل مستوى. تواصل مع الإدارة على واتساب باش تتأكد من اللغات والبرنامج ديال المستوى اللي كيعنيك.",
-      "fr": "Je n'ai pas de liste confirmée des langues enseignées par niveau. Contactez l'administration sur WhatsApp pour vérifier les langues et le programme du niveau concerné.",
-      "en": "I don't have a confirmed list of languages taught at each level. Contact the administration on WhatsApp to check the languages and programme for the relevant level."
+      "ar": "نأسف لأن تجربتكم لم تكن في مستوى توقعاتكم. يرجى التواصل مع الإدارة لتوضيح ملاحظاتكم ودراسة الحلول الممكنة.",
+      "fr": "Nous sommes désolés que votre expérience n'ait pas été à la hauteur de vos attentes. Veuillez contacter l'administration pour préciser vos remarques et étudier les solutions possibles.",
+      "en": "We are sorry your experience did not meet your expectations. Please contact the administration to explain your remarks and study possible solutions."
     },
     "links": [
       {
+        "label": "UI.compPage",
+        "url": "/complaints.html"
+      },
+      {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "meals",
+    "id": "s16-0",
     "kw": [
-      "مطعم",
-      "وجبات",
-      "غداء",
-      "ماكله",
-      "cantine",
-      "repas",
-      "dejeuner",
-      "canteen",
-      "lunch",
-      "meals"
+      "واش كاين خدمة",
+      "بغيت نخدم عندكم",
+      "Recrutement",
+      "Offre d'emploi",
+      "Travail",
+      "job",
+      "work",
+      "hiring",
+      "vacancy"
     ],
-    "q": {
-      "ar": "واش كاين مطعم أو وجبات؟",
-      "fr": "Y a-t-il une cantine ou des repas ?",
-      "en": "Is there a canteen or meal service?"
-    },
     "a": {
-      "ar": "ما عنديش تأكيد على خدمة المطعم أو الوجبات. تأكد من الإدارة على واتساب قبل ما تعتمد عليها.",
-      "fr": "Je n'ai pas de confirmation concernant une cantine ou des repas. Vérifiez auprès de l'administration sur WhatsApp avant de vous organiser.",
-      "en": "I don't have confirmation of a canteen or meal service. Check with the administration on WhatsApp before making plans."
+      "ar": "شكراً لاهتمامكم بالعمل لدى مؤسسة النضج. يرجى التواصل مع الإدارة لمعرفة فرص العمل المتاحة.",
+      "fr": "Merci de votre intérêt à travailler à l'Institution Annodje. Veuillez contacter l'administration pour connaître les opportunités d'emploi disponibles.",
+      "en": "Thank you for your interest in working at Institution Annodje. Please contact the administration to learn about available job opportunities."
     },
     "links": [
       {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
   {
-    "id": "age-places",
+    "id": "s16-1",
     "kw": [
-      "سن القبول",
-      "عمر القبول",
-      "شحال من عام",
-      "باقي بلايص",
-      "مقاعد",
-      "places disponibles",
-      "age admission",
-      "quel age",
-      "admission age",
-      "how old",
-      "places available",
-      "available places"
+      "أنا أستاذ وبغيت نخدم",
+      "Enseignant",
+      "Professeur",
+      "Candidature",
+      "teacher job",
+      "apply as teacher"
     ],
-    "q": {
-      "ar": "شنو سن القبول، وواش باقي بلايص؟",
-      "fr": "Quel est l'âge d'admission et reste-t-il des places ?",
-      "en": "What is the admission age, and are places available?"
-    },
     "a": {
-      "ar": "سن القبول والمقاعد المتاحة خاصهم تأكيد من الإدارة حسب المستوى. تواصل معها على واتساب أو زور المؤسسة؛ ما نقدرش نأكد ليك القبول من هنا.",
-      "fr": "L'âge d'admission et les places disponibles doivent être confirmés par l'administration selon le niveau. Contactez-la sur WhatsApp ou visitez l'établissement. Je ne peux pas confirmer une admission ici.",
-      "en": "The administration must confirm admission ages and available places for each level. Contact them on WhatsApp or visit the school. I can't confirm admission here."
+      "ar": "يمكنكم تقديم ترشيحكم وسيرتكم الذاتية إلى إدارة المؤسسة.",
+      "fr": "Vous pouvez présenter votre candidature et votre CV à l'administration de l'établissement.",
+      "en": "You can submit your application and CV to the school administration."
     },
     "links": [
       {
         "label": UI.waBtn,
         "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s16-2",
+    "kw": [
+      "بغيت ندفع CV",
+      "Envoyer CV",
+      "Déposer candidature",
+      "send cv",
+      "submit cv"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة لمعرفة الطريقة المعتمدة لتقديم السيرة الذاتية.",
+      "fr": "Veuillez contacter l'administration pour connaître la méthode officielle de dépôt du CV.",
+      "en": "Please contact the administration to learn the official way to submit your CV."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
+  },
+  {
+    "id": "s16-3",
+    "kw": [
+      "بغيت ندير سطاج",
+      "تدريب",
+      "Stage",
+      "internship",
+      "stage"
+    ],
+    "a": {
+      "ar": "يرجى التواصل مع الإدارة للاستفسار عن فرص التدريب المتاحة وشروطها.",
+      "fr": "Veuillez contacter l'administration pour vous renseigner sur les stages disponibles et leurs conditions.",
+      "en": "Please contact the administration to ask about available internships and their conditions."
+    },
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   }
 ];
-  PARENT_FAQ = [
-  {
-    "id": "enrolment-open",
-    "kw": [
-      "التسجيل باقي",
-      "مازال التسجيل",
-      "باقي التسجيل",
-      "التسجيل مفتوح",
-      "inscriptions ouvertes",
-      "inscription ouverte",
-      "still open",
-      "registration open"
-    ],
-    "q": {
-      "ar": "واش باقي التسجيل مفتوح؟",
-      "fr": "Les inscriptions sont-elles encore ouvertes ?",
-      "en": "Is registration still open?"
-    },
-    "a": {
-      "ar": "واش التسجيل باقي مفتوح والمقاعد المتاحة خاصهم تأكيد من الإدارة. تواصل مع المؤسسة على واتساب أو زورها، وتقدر تلقى طلب التسجيل فصفحة التسجيل.",
-      "fr": "L'ouverture des inscriptions et les places disponibles doivent être confirmées par l'administration. Contactez-la sur WhatsApp ou visitez l'établissement. La demande est disponible sur la page d'inscription.",
-      "en": "The administration must confirm whether registration is open and places are available. Contact them on WhatsApp or visit the school. The request form is on the registration page."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
+  var FB = {
+  "unknown": {
+    "ar": "عذراً، لم أتمكن من فهم سؤالكم. هل يمكنكم إعادة صياغته؟ يمكنني مساعدتكم في التسجيل والأثمنة والنقل المدرسي والوثائق والتواصل مع الإدارة.",
+    "fr": "Désolé, je n'ai pas pu comprendre votre question. Pouvez-vous la reformuler ? Je peux vous aider sur l'inscription, les frais, le transport scolaire, les documents et le contact avec l'administration.",
+    "en": "Sorry, I could not understand your question. Could you rephrase it? I can help with registration, fees, school transport, documents and contacting the administration."
   },
-  {
-    "id": "subjects",
-    "kw": [
-      "مواد",
-      "مقررات",
-      "programme scolaire",
-      "matieres",
-      "subjects",
-      "curriculum"
-    ],
-    "q": {
-      "ar": "شنو المواد اللي كتقراو؟",
-      "fr": "Quelles matières sont enseignées ?",
-      "en": "Which subjects are taught?"
-    },
-    "a": {
-      "ar": "لائحة المواد والبرنامج حسب المستوى ما عنديش مؤكدة. تواصل مع الإدارة على واتساب.",
-      "fr": "Je n'ai pas de liste confirmée des matières et du programme par niveau. Contactez l'administration sur WhatsApp.",
-      "en": "I don't have a confirmed list of subjects and programmes by level. Contact the administration on WhatsApp."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
+  "noinfo": {
+    "ar": "شكراً على سؤالكم. لا تتوفر لدي حالياً معلومات مؤكدة بهذا الخصوص. يرجى التواصل مع إدارة مؤسسة النضج للحصول على إجابة دقيقة.",
+    "fr": "Merci pour votre question. Je ne dispose pas actuellement d'informations confirmées à ce sujet. Veuillez contacter l'administration de l'Institution Annodje pour obtenir une réponse précise.",
+    "en": "Thank you for your question. I currently do not have confirmed information about this. Please contact the Institution Annodje administration for an accurate answer."
   },
-  {
-    "id": "timetable",
-    "kw": [
-      "استعمال الزمن",
-      "حصص",
-      "توقيت الدراسه",
-      "توقيت القرايه",
-      "جدول",
-      "emploi du temps",
-      "horaires des cours",
-      "timetable",
-      "class schedule",
-      "lesson schedule"
-    ],
-    "q": {
-      "ar": "شنو هو استعمال الزمن؟",
-      "fr": "Quel est l'emploi du temps ?",
-      "en": "What is the class timetable?"
-    },
-    "a": {
-      "ar": "استعمال الزمن المفصل حسب المستوى والحصص خاصك تطلبو من الإدارة. التوقيت العام: الاثنين للخميس 8:00-15:00، الجمعة 8:00-11:30، بلا حصص نهار السبت.",
-      "fr": "Demandez à l'administration l'emploi du temps détaillé par niveau. Horaires généraux : lundi à jeudi 8h00-15h00, vendredi 8h00-11h30, sans cours le samedi.",
-      "en": "Ask the administration for the detailed timetable by level. General class hours: Monday to Thursday 8:00-15:00, Friday 8:00-11:30, with no Saturday classes."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
+  "outscope": {
+    "ar": "أنا المساعد الذكي لمؤسسة النضج، وأختص بالإجابة عن الأسئلة المتعلقة بالمؤسسة وخدماتها التربوية والإدارية.",
+    "fr": "Je suis l'assistant intelligent de l'Institution Annodje, et je réponds aux questions concernant l'établissement et ses services éducatifs et administratifs.",
+    "en": "I am the smart assistant of Institution Annodje, and I answer questions about the school and its educational and administrative services."
   },
-  {
-    "id": "support",
-    "kw": [
-      "دعم",
-      "تقويه",
-      "ساعات اضافيه",
-      "soutien",
-      "rattrapage",
-      "tutoring",
-      "extra lessons",
-      "learning support"
-    ],
-    "q": {
-      "ar": "واش كاين الدعم؟",
-      "fr": "Y a-t-il du soutien scolaire ?",
-      "en": "Is tutoring available?"
-    },
-    "a": {
-      "ar": "ما عنديش تأكيد على حصص الدعم أو التقوية وشروطها. سول الإدارة على واتساب حسب المستوى.",
-      "fr": "Je n'ai pas de confirmation sur les cours de soutien ni leurs conditions. Demandez à l'administration sur WhatsApp selon le niveau.",
-      "en": "I don't have confirmed information on tutoring or extra lessons and their conditions. Ask the administration on WhatsApp for the relevant level."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
+  "personal": {
+    "ar": "حفاظاً على الخصوصية، لا يمكنني مشاركة المعلومات الشخصية. يرجى التواصل مباشرة مع الإدارة.",
+    "fr": "Par respect de la confidentialité, je ne peux pas partager d'informations personnelles. Veuillez contacter directement l'administration.",
+    "en": "To protect privacy, I cannot share personal information. Please contact the administration directly."
   },
-  {
-    "id": "remote",
-    "kw": [
-      "عن بعد",
-      "en ligne cours",
-      "cours a distance",
-      "enseignement a distance",
-      "distance learning",
-      "remote learning",
-      "online classes"
-    ],
-    "q": {
-      "ar": "واش كاينة الدراسة عن بعد؟",
-      "fr": "Proposez-vous des cours à distance ?",
-      "en": "Is distance learning available?"
-    },
-    "a": {
-      "ar": "ما عنديش تأكيد على الدراسة عن بعد. تواصل مع الإدارة على واتساب باش تتأكد.",
-      "fr": "Je n'ai pas de confirmation sur les cours à distance. Vérifiez auprès de l'administration sur WhatsApp.",
-      "en": "I don't have confirmation of distance learning. Check with the administration on WhatsApp."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "class-size",
-    "kw": [
-      "عدد التلاميذ",
-      "تلميذ فالقسم",
-      "تلميذ في القسم",
-      "effectif",
-      "taille des classes",
-      "class size",
-      "pupils per class",
-      "students per class"
-    ],
-    "q": {
-      "ar": "شحال من تلميذ فالقسم؟",
-      "fr": "Combien d'élèves y a-t-il par classe ?",
-      "en": "How many pupils are in each class?"
-    },
-    "a": {
-      "ar": "ما عنديش عدد مؤكد ديال التلاميذ فكل قسم. الإدارة تقدر تأكد ليك حسب المستوى.",
-      "fr": "Je n'ai pas d'effectif confirmé par classe. L'administration peut vous renseigner selon le niveau.",
-      "en": "I don't have confirmed class sizes. The administration can confirm for the relevant level."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "director",
-    "kw": [
-      "مدير",
-      "مديره",
-      "directeur",
-      "directrice",
-      "director",
-      "headteacher",
-      "principal"
-    ],
-    "q": {
-      "ar": "كيفاش نتواصل مع المدير؟",
-      "fr": "Comment contacter la direction ?",
-      "en": "How can I contact the director?"
-    },
-    "a": {
-      "ar": "تواصل مع إدارة المؤسسة على واتساب وطلب طريقة التواصل مع المدير أو موعد لقاء، بلا ما نأكد موعد من هنا.",
-      "fr": "Contactez l'administration sur WhatsApp pour demander à joindre la direction ou solliciter un rendez-vous. Je ne peux pas confirmer de rendez-vous ici.",
-      "en": "Contact the administration on WhatsApp to ask how to reach the director or request a meeting. I can't confirm an appointment here."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "complaints",
-    "kw": [
-      "شكايه",
-      "شكاوي",
-      "شكايات",
-      "شكاوه",
-      "reclamation",
-      "plainte",
-      "complaint"
-    ],
-    "q": {
-      "ar": "كيفاش ندير شكاية؟",
-      "fr": "Comment déposer une réclamation ?",
-      "en": "How can I make a complaint?"
-    },
-    "a": {
-      "ar": "تواصل مع الإدارة مباشرة على واتساب بخصوص الشكاية. ما تكتبش أسماء التلاميذ ولا معلوماتهم الشخصية فهاد الشات.",
-      "fr": "Contactez directement l'administration sur WhatsApp pour votre réclamation. Ne saisissez pas de noms ni de renseignements personnels sur les élèves dans ce chat.",
-      "en": "Contact the administration directly on WhatsApp about your complaint. Do not enter pupils' names or personal details in this chat."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "insurance",
-    "kw": [
-      "تامين",
-      "assurance",
-      "insurance"
-    ],
-    "q": {
-      "ar": "واش كاين التأمين المدرسي؟",
-      "fr": "Quelles sont les conditions de l'assurance scolaire ?",
-      "en": "What school insurance is provided?"
-    },
-    "a": {
-      "ar": "تفاصيل التأمين المدرسي والتغطية والشروط ما عنديش مؤكدة. تأكد مباشرة مع الإدارة.",
-      "fr": "Je n'ai pas de détails confirmés sur l'assurance scolaire, sa couverture ou ses conditions. Vérifiez directement auprès de l'administration.",
-      "en": "I don't have confirmed school insurance, coverage or policy details. Check directly with the administration."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "grades",
-    "kw": [
-      "نقط",
-      "نقطه",
-      "نقطي",
-      "نتائج",
-      "نتيجه",
-      "bulletin",
-      "notes",
-      "resultats",
-      "grades",
-      "marks",
-      "results"
-    ],
-    "q": {
-      "ar": "كيفاش نشوف النقط والنتائج؟",
-      "fr": "Comment consulter les notes et les résultats ?",
-      "en": "How can I see grades and results?"
-    },
-    "a": {
-      "ar": "النقط والنتائج معلومات خاصة. تواصل مع الإدارة باش تعرف طريقة الاطلاع عليها. ما عنديش وصول لملفات التلاميذ، وما تكتبش بياناتهم هنا.",
-      "fr": "Les notes et résultats sont privés. Demandez à l'administration comment les consulter. Je n'ai pas accès aux dossiers des élèves. Ne saisissez pas leurs données ici.",
-      "en": "Grades and results are private. Ask the administration how to access them. I can't access pupil records, and you should not enter their details here."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "absence",
-    "kw": [
-      "غياب",
-      "تبرير",
-      "absence",
-      "justificatif",
-      "absence justification",
-      "absent"
-    ],
-    "q": {
-      "ar": "كيفاش نبرر الغياب؟",
-      "fr": "Comment justifier une absence ?",
-      "en": "How do I justify an absence?"
-    },
-    "a": {
-      "ar": "تواصل مع الإدارة على واتساب باش تعرف طريقة تبرير الغياب والوثائق المطلوبة. ما ترسلش معلومات صحية أو وثائق شخصية فهاد الشات.",
-      "fr": "Demandez à l'administration sur WhatsApp la procédure et les justificatifs nécessaires. N'envoyez pas de données de santé ni de documents personnels dans ce chat.",
-      "en": "Ask the administration on WhatsApp about the procedure and required documents. Do not send health details or personal documents in this chat."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "exam-dates",
-    "kw": [
-      "امتحان",
-      "امتحانات",
-      "فروض",
-      "examens",
-      "examen",
-      "exam dates",
-      "exam schedule",
-      "tests"
-    ],
-    "q": {
-      "ar": "فوقاش الامتحانات؟",
-      "fr": "Quelles sont les dates des examens ?",
-      "en": "When are the exams?"
-    },
-    "a": {
-      "ar": "مواعيد الامتحانات والفروض ما عنديش مؤكدة. طلب الرزنامة الخاصة بالمستوى من الإدارة.",
-      "fr": "Je n'ai pas de dates d'examens ou de contrôles confirmées. Demandez à l'administration le calendrier du niveau concerné.",
-      "en": "I don't have confirmed exam or assessment dates. Ask the administration for the relevant level's calendar."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "holidays",
-    "kw": [
-      "عطل",
-      "عطله",
-      "vacances",
-      "holiday",
-      "holidays",
-      "school break"
-    ],
-    "q": {
-      "ar": "شنو مواعيد العطل؟",
-      "fr": "Quelles sont les dates des vacances ?",
-      "en": "When are the school holidays?"
-    },
-    "a": {
-      "ar": "ما عنديش رزنامة مؤكدة ديال العطل المدرسية. تأكد من الإدارة على واتساب.",
-      "fr": "Je n'ai pas de calendrier confirmé des vacances scolaires. Vérifiez auprès de l'administration sur WhatsApp.",
-      "en": "I don't have a confirmed school holiday calendar. Check with the administration on WhatsApp."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "password",
-    "kw": [
-      "كلمه السر",
-      "كلمة السر",
-      "نسيت الرمز",
-      "mot de passe",
-      "password",
-      "login recovery"
-    ],
-    "q": {
-      "ar": "نسيت كلمة السر، شنو ندير؟",
-      "fr": "Comment récupérer un mot de passe ?",
-      "en": "How do I recover my password?"
-    },
-    "a": {
-      "ar": "ما نقدرش نرجع أو نبدل كلمة السر من هنا. تواصل مع الإدارة باش توجهك للطريقة الرسمية. ما تكتب لا كلمة السر لا كود التحقق فهاد الشات.",
-      "fr": "Je ne peux pas récupérer ni changer un mot de passe ici. Contactez l'administration pour la procédure officielle. Ne saisissez ni mot de passe ni code de vérification dans ce chat.",
-      "en": "I can't recover or change a password here. Contact the administration for the official process. Do not enter passwords or verification codes in this chat."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "discounts",
-    "kw": [
-      "منحه",
-      "منح",
-      "تخفيض",
-      "تخفيضات",
-      "bourse",
-      "reduction",
-      "remise",
-      "scholarship",
-      "discount"
-    ],
-    "q": {
-      "ar": "واش كاينين منح أو تخفيضات؟",
-      "fr": "Y a-t-il des bourses ou des réductions ?",
-      "en": "Are scholarships or discounts available?"
-    },
-    "a": {
-      "ar": "المنح والتخفيضات ما عنديش عليها تأكيد. زور المؤسسة باش تسول على المصاريف وأي شروط ممكنة، بلا ما نأكد ليك عرض أو ثمن.",
-      "fr": "Je n'ai pas de confirmation de bourses ou de réductions. Visitez l'établissement pour vous renseigner sur les frais et les conditions éventuelles. Je ne peux confirmer aucune offre ni aucun prix.",
-      "en": "I don't have confirmation of scholarships or discounts. Visit the school to ask about fees and any applicable conditions. I can't confirm an offer or price."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "jobs",
-    "kw": [
-      "وظيفه",
-      "وظائف",
-      "خدمه",
-      "توظيف",
-      "emploi",
-      "recrutement",
-      "candidature",
-      "jobs",
-      "job",
-      "vacancy",
-      "vacancies"
-    ],
-    "q": {
-      "ar": "واش كاين توظيف؟",
-      "fr": "Y a-t-il des offres d'emploi ?",
-      "en": "Are there any job vacancies?"
-    },
-    "a": {
-      "ar": "ما عنديش عروض عمل مؤكدة. تواصل مع الإدارة باش تعرف طريقة الترشح. ما ترسلش السيرة الذاتية أو البيانات الشخصية فهاد الشات.",
-      "fr": "Je n'ai pas d'offres d'emploi confirmées. Contactez l'administration pour connaître la procédure de candidature. N'envoyez pas de CV ni de données personnelles dans ce chat.",
-      "en": "I don't have confirmed job vacancies. Contact the administration about applications. Do not send a CV or personal details in this chat."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "appointment",
-    "kw": [
-      "موعد",
-      "زياره",
-      "نزور",
-      "rendez vous",
-      "visite",
-      "appointment",
-      "visit school",
-      "visit the school"
-    ],
-    "q": {
-      "ar": "بغيت موعد لزيارة المؤسسة.",
-      "fr": "Comment demander un rendez-vous ?",
-      "en": "How can I request an appointment?"
-    },
-    "a": {
-      "ar": "تواصل مع الإدارة على واتساب لطلب موعد زيارة. هاد الشات ما كيحجزش وما كيأكدش الموعد.",
-      "fr": "Contactez l'administration sur WhatsApp pour demander une visite. Ce chat ne réserve ni ne confirme de rendez-vous.",
-      "en": "Contact the administration on WhatsApp to request a visit. This chat does not book or confirm appointments."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
-  },
-  {
-    "id": "suggestions",
-    "kw": [
-      "اقتراح",
-      "اقتراحات",
-      "suggestion",
-      "suggestions",
-      "feedback"
-    ],
-    "q": {
-      "ar": "فين نصيفط اقتراح؟",
-      "fr": "Comment envoyer une suggestion ?",
-      "en": "How can I send a suggestion?"
-    },
-    "a": {
-      "ar": "مرحبا باقتراحك. صيفطو مباشرة للإدارة على واتساب، وبلا معلومات شخصية فهاد الشات.",
-      "fr": "Vos suggestions sont les bienvenues. Envoyez-les directement à l'administration sur WhatsApp, sans saisir de données personnelles ici.",
-      "en": "Suggestions are welcome. Send yours directly to the administration on WhatsApp, without entering personal information here."
-    },
-    "links": [
-      {
-        "label": UI.waBtn,
-        "url": WA
-      }
-    ]
+  "rude": {
+    "ar": "نرجو منكم احترام قواعد التواصل. يسعدني مساعدتكم في جميع الاستفسارات المتعلقة بالمؤسسة.",
+    "fr": "Nous vous prions de respecter les règles de communication. Je serai ravi de vous aider pour toute question concernant l'établissement.",
+    "en": "Please respect the rules of communication. I am happy to help with any questions about the school."
   }
-].concat(PARENT_FAQ);
-  PARENT_FAQ.unshift({"id": "class-hours", "kw": ["توقيت الدراسه", "توقيت القرايه", "اوقات الدراسه", "اوقات القرايه", "ساعات الدراسه", "ساعات القرايه", "توقيت التلاميذ", "القرايه السبت", "الدراسه السبت", "كتقراو السبت", "horaires des cours", "horaires scolaires", "cours le samedi", "classe le samedi", "school hours", "class hours", "lesson hours", "classes on saturday", "school on saturday", "class schedule"], "q": {"ar": "شنو توقيت الدراسة؟", "fr": "Quels sont les horaires des cours ?", "en": "What are the school hours?"}, "a": {"ar": "توقيت دراسة التلاميذ:\n• الاثنين إلى الخميس: من 8:00 إلى 15:00\n• الجمعة: من 8:00 إلى 11:30\nما كايناش حصص للتلاميذ نهار السبت. هادي أوقات الدراسة العامة، ماشي استعمال الزمن المفصل حسب المستوى. الإدارة كتبقى محلولة السبت من 9:00 إلى 12:00.", "fr": "Horaires des cours :\n• Lundi à jeudi : 8h00 - 15h00\n• Vendredi : 8h00 - 11h30\nIl n'y a pas de cours le samedi. Ce sont les horaires généraux, pas l'emploi du temps détaillé par niveau. L'administration reste ouverte le samedi de 9h00 à 12h00.", "en": "Pupils' class hours:\n• Monday to Thursday: 8:00 - 15:00\n• Friday: 8:00 - 11:30\nThere are no classes on Saturday. These are general school hours, not detailed timetables by level. The administration remains open on Saturday from 9:00 to 12:00."}});
-
-  function parentFAQ(text) {
-    var toks = tokens(text), clean = " " + toks.join(" ") + " ";
-    for (var i = 0; i < PARENT_FAQ.length; i++) {
-      var e = PARENT_FAQ[i];
-      if (Object.keys(e.q).some(function (l) { return chatText(e.q[l]) === chatText(text); })) return e;
-      for (var j = 0; j < e.kw.length; j++) {
-        var k = chatText(e.kw[j]);
-        if (k.indexOf(" ") >= 0 ? clean.indexOf(" " + k + " ") >= 0 : kwMatch(k, toks)) return e;
-      }
-    }
-    return null;
+};
+  var GREETING = {"ar": "👋 مرحباً بكم في مؤسسة النضج! أنا مساعدكم الذكي، كيف يمكنني مساعدتكم؟\nيمكنكم كتابة سؤالكم بالعربية أو الدارجة أو الفرنسية.", "fr": "👋 Bienvenue à l'Institution Annodje ! Je suis votre assistant intelligent, comment puis-je vous aider ? Vous pouvez écrire votre question en arabe, en darija ou en français.", "en": "👋 Welcome to Institution Annodje! I am your smart assistant, how can I help you? You can write your question in Arabic, Darija or French."};
+  var CHIPS = [
+  {
+    "ar": "📝 التسجيل والالتحاق بالمؤسسة",
+    "fr": "📝 Inscription et admission",
+    "en": "📝 Registration and admission",
+    "target": "s5-0"
+  },
+  {
+    "ar": "💰 الأثمنة وواجبات التمدرس",
+    "fr": "💰 Frais et mensualités",
+    "en": "💰 Fees and tuition",
+    "target": "s6-0"
+  },
+  {
+    "ar": "🚌 النقل المدرسي",
+    "fr": "🚌 Transport scolaire",
+    "en": "🚌 School transport",
+    "target": "s7-0"
+  },
+  {
+    "ar": "📚 المستويات الدراسية",
+    "fr": "📚 Niveaux scolaires",
+    "en": "📚 School levels",
+    "target": "s4-0"
+  },
+  {
+    "ar": "📄 الشهادات والوثائق",
+    "fr": "📄 Certificats et documents",
+    "en": "📄 Certificates and documents",
+    "target": "s9-0"
+  },
+  {
+    "ar": "🎨 الأنشطة المدرسية",
+    "fr": "🎨 Activités scolaires",
+    "en": "🎨 School activities",
+    "target": "s13-0"
+  },
+  {
+    "ar": "📞 التواصل مع الإدارة",
+    "fr": "📞 Contacter l'administration",
+    "en": "📞 Contact the administration",
+    "target": "s8-0"
+  },
+  {
+    "ar": "🏫 معلومات عن المؤسسة",
+    "fr": "🏫 À propos de l'établissement",
+    "en": "🏫 About the school",
+    "target": "s3-0"
   }
+];
 
   var CSS = ''
     + '#npa-launcher{position:fixed;bottom:18px;inset-inline-end:18px;z-index:1900;border:0;cursor:pointer;'
@@ -1207,7 +3014,6 @@
           var w = addMsg(tr(UI.mapYes), "bot");
           addActs(w, [{ label: UI.openMap, url: MAPS }]);
         });
-
       }
       row.appendChild(el);
     });
@@ -1215,12 +3021,10 @@
     scrollBottom();
   }
 
-
   function answerEntry(e) {
     var w = addMsg(tr(e.a), "bot");
     var acts = [];
     (e.links || []).forEach(function (l) { acts.push(l); });
-    if (e.form) acts.push({ label: UI.formBtn, action: "form" });
     if (acts.length) addActs(w, acts);
     if (e.offer) {
       var w2 = addMsg(tr(e.offer.q), "bot");
@@ -1228,27 +3032,37 @@
     }
   }
 
+  function contactActs(w) {
+    addActs(w, [{ label: UI.waBtn, url: WA }, { label: UI.contactPage, url: "/contact.html" }]);
+  }
+
   function reply(text) {
-    var base = findEntry(text);
-    var e = smallTalk(text) || parentFAQ(text) || base;
-    if (!e) {
-      var w = addMsg(tr(UI.fallback), "bot");
-      addActs(w, [{ label: UI.waBtn, url: WA }]);
-    } else {
-      answerEntry(e);
-    }
+    var toks = tokens(text);
+    if (!toks.length) { addMsg(tr(FB.unknown), "bot"); return; }
+    var clean = " " + toks.join(" ") + " ";
+    if (anyTok(RUDE, toks)) { addMsg(tr(FB.rude), "bot"); return; }
+    var pii = anyPhrase(PII_ALONE, clean) || (anyTok(PII_WORD, toks) && anyTok(PII_PERSON, toks));
+    if (pii) { var wp = addMsg(tr(FB.personal), "bot"); contactActs(wp); return; }
+    var schoolish = anyTok(SCHOOLISH, toks);
+    if (!schoolish && anyTok(OUTSCOPE, toks)) { addMsg(tr(FB.outscope), "bot"); return; }
+    var e = bestEntry(text, toks, clean);
+    if (e) { answerEntry(e); return; }
+    if (schoolish) { var wn = addMsg(tr(FB.noinfo), "bot"); contactActs(wn); return; }
+    addMsg(tr(FB.unknown), "bot");
   }
 
   function renderChips() {
     chipsEl.innerHTML = "";
-    ["levels", "hours", "reg", "location", "contact"].forEach(function (k) {
+    CHIPS.forEach(function (chip) {
       var c = document.createElement("button");
       c.type = "button";
       c.className = "npa-chip";
-      c.textContent = tr(UI.chips[k]);
+      c.textContent = tr(chip);
       c.addEventListener("click", function () {
-        addMsg(tr(UI.chips[k]), "user");
-        reply(tr(UI.chips[k]));
+        addMsg(tr(chip), "user");
+        for (var i = 0; i < KB.length; i++) {
+          if (KB[i].id === chip.target) { answerEntry(KB[i]); return; }
+        }
       });
       chipsEl.appendChild(c);
     });
@@ -1268,7 +3082,7 @@
     panel.classList.toggle("open", open);
     if (open && !greeted) {
       greeted = true;
-      addMsg(tr(UI.greeting), "bot");
+      addMsg(tr(GREETING), "bot");
     }
     if (open) scrollBottom();
   }
@@ -1345,9 +3159,6 @@
     build();
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
