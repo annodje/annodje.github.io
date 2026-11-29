@@ -1151,4 +1151,5 @@ window.I18N_DICT = {
 "زر واتساب ينزّل ملف PDF ثم يفتح المحادثة: أرفق الملف بنفسك قبل الإرسال، لأن واتساب لا يسمح بإرفاق الملفات تلقائيًا.": ["Le bouton WhatsApp télécharge le PDF puis ouvre la discussion : joignez le fichier vous-même avant d'envoyer, car WhatsApp ne permet pas de joindre des fichiers automatiquement.", "The WhatsApp button downloads the PDF and opens the chat: attach the file yourself before sending, because WhatsApp does not allow files to be attached automatically."],
 "يُرسل الطلب، بما فيه رقم البطاقة الوطنية، بالبريد الإلكتروني إلى المؤسسة عبر خدمة FormSubmit.co. هذا الموقع لا يحفظ أي بيانات.": ["La demande, y compris le numéro de la carte nationale, est envoyée par e-mail à l'établissement via le service FormSubmit.co. Ce site ne conserve aucune donnée.", "The request, including the national ID number, is emailed to the school through the FormSubmit.co service. This site does not store any data."],
 "أصوات التلاميذ": ["La voix des élèves","Pupil voices"],
+"آراء الآباء والأمهات والتلاميذ حول المؤسسة": ["Avis des pères, des mères et des élèves sur l'institution","What fathers, mothers and pupils say about the institution"],
 };
