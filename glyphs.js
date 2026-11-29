@@ -1,4 +1,4 @@
-/* glyphs.js — حروف وأرقام متطايرة فواجهة الموقع | Floating decorative glyphs in the homepage hero.
+/* glyphs.js — حروف وأرقام متطايرة فواجهة الموقع | Floating decorative glyphs at the very top of the homepage (logo bar + top of hero), nowhere else.
    Pure decoration: no words, no claims, no data. Respects prefers-reduced-motion. */
 (function () {
   "use strict";
@@ -24,10 +24,13 @@
     [189, 96, 64]    /* orange (rare) */
   ];
 
+  var header = document.querySelector(".site-header");
+  var announce = document.querySelector(".announcement");
+
   var canvas = document.createElement("canvas");
   canvas.className = "hero-glyphs";
   canvas.setAttribute("aria-hidden", "true");
-  hero.insertBefore(canvas, hero.firstChild);
+  document.body.appendChild(canvas);
   var ctx = canvas.getContext("2d");
 
   var W = 0, H = 0, dpr = 1, parts = [], running = true, raf = 0;
@@ -59,16 +62,16 @@
   }
 
   function resize() {
-    var rect = hero.getBoundingClientRect();
+    /* Band = top bars (announcement + header, around the logo) + a slice of the hero top. Never the middle of the page. */
+    var topBars = (announce ? announce.offsetHeight : 0) + (header ? header.offsetHeight : 0);
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    W = Math.max(1, Math.round(rect.width));
-    H = Math.max(1, Math.round(rect.height));
+    W = Math.max(1, Math.round(window.innerWidth));
+    H = Math.max(1, Math.round(topBars + Math.min(hero.offsetHeight * 0.42, 300)));
     canvas.width = W * dpr;
     canvas.height = H * dpr;
-    canvas.style.width = W + "px";
     canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var target = Math.min(26, Math.max(10, Math.round(W / 46)));
+    var target = Math.min(24, Math.max(8, Math.round((W * H) / 28000)));
     while (parts.length < target) parts.push(spawn(true));
     if (parts.length > target) parts.length = target;
   }
