@@ -99,27 +99,45 @@
     return false;
   }
 
-  function bestEntry(text, toks, clean) {
-    var joined = toks.join(" "), best = null, bs = 0;
+  var STOP = {};
+  ("واش شنو شحال كيفاش فين فوقاش علاش بغيت بغيتي عندي عندكم ديال ديالي هو هي هاد هذا هذه اللي لي ما ولا من على الى عن في نتا نتي مدرسه مدرسي مدرسيه the is are what how where when do does can my your you about de le la les des un une est ce qui que pour vous je tu il au aux du en et ou a an of to for in on at it its school ecole scolaire scolaires").split(" ").forEach(function (w) { STOP[norm(w)] = 1; });
+
+  function scoreVariant(vt, toks, clean, joined) {
+    if (!vt.length) return 0;
+    var vj = vt.join(" ");
+    if (vj === joined) return 100;
+    if (vt.length > 1 && clean.indexOf(" " + vj + " ") >= 0) return 3 + vt.length;
+    var vc = vt.filter(function (t) { return !STOP[t]; });
+    if (!vc.length) {
+      for (var z = 0; z < vt.length; z++) if (!tokMatch(vt[z], toks)) return 0;
+      return 2;
+    }
+    var m = 0, pts = 0;
+    for (var i = 0; i < vc.length; i++) {
+      var k = vc[i];
+      if (tokMatch(k, toks)) {
+        m++;
+        if (k.length >= 4) pts += 2;
+        else { var exact = false; for (var q = 0; q < toks.length; q++) if (toks[q] === k) { exact = true; break; } pts += exact ? 2 : 1; }
+      }
+    }
+    if (!m) return 0;
+    if (m === vc.length && vc.length > 1) pts += 2;
+    return pts;
+  }
+
+  function bestEntries(text, toks, clean) {
+    var joined = toks.join(" "), out = [];
     for (var i = 0; i < KB.length; i++) {
       var e = KB[i], s = 0;
       for (var j = 0; j < e.kw.length; j++) {
-        var vt = tokens(e.kw[j]), vj = vt.join(" ");
-        if (!vj) continue;
-        if (vj === joined) s += 100;
-        else if (vt.length > 1) {
-          if (clean.indexOf(" " + vj + " ") >= 0) s += 3 + vt.length;
-          else {
-            var all = true;
-            for (var m = 0; m < vt.length; m++) if (!tokMatch(vt[m], toks)) { all = false; break; }
-            if (all) s += 2 + vt.length;
-          }
-        }
-        else if (tokMatch(vt[0], toks)) s += vt[0].length >= 4 ? 2 : 1;
+        var sc = scoreVariant(tokens(e.kw[j]), toks, clean, joined);
+        if (sc > s) s = sc;
       }
-      if (s > bs) { bs = s; best = e; }
+      if (s >= 2) out.push({ e: e, s: s, i: i });
     }
-    return bs >= 2 ? best : null;
+    out.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+    return out;
   }
 
   var KB = [
@@ -3088,8 +3106,12 @@
     if (pii) { var wp = addMsg(tr(FB.personal), "bot"); contactActs(wp); return; }
     var schoolish = anyTok(SCHOOLISH, toks);
     if (!schoolish && anyTok(OUTSCOPE, toks)) { addMsg(tr(FB.outscope), "bot"); return; }
-    var e = bestEntry(text, toks, clean);
-    if (e) { answerEntry(e); return; }
+    var res = bestEntries(text, toks, clean);
+    if (res.length) {
+      answerEntry(res[0].e);
+      if (res.length > 1 && res[1].s === res[0].s && res[0].s < 100) answerEntry(res[1].e);
+      return;
+    }
     if (schoolish) { var wn = addMsg(tr(FB.noinfo), "bot"); contactActs(wn); return; }
     addMsg(tr(FB.unknown), "bot");
   }
