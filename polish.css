@@ -219,3 +219,14 @@ html[lang^="ar"] .eyebrow, html[lang^="ar"] .eyebrow * { letter-spacing: 0 !impo
   .core-values__grid::-webkit-scrollbar { display: none; }
   .core-values__grid .core-value { flex: 0 0 56%; scroll-snap-align: center; min-height: 0 !important; }
 }
+
+/* Parent voices: swipe strip of small capsule cards (real quotes, Arabic in all languages) */
+.voices-strip { display: flex; flex-wrap: nowrap; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 4px 14px; overscroll-behavior-x: contain; scrollbar-width: none; }
+.voices-strip::-webkit-scrollbar { display: none; }
+.voice-card { flex: 0 0 78%; max-width: 340px; scroll-snap-align: center; direction: rtl; background: var(--white); border-radius: 22px; box-shadow: var(--shadow); padding: 20px 22px; margin: 0; display: flex; flex-direction: column; }
+.voice-card blockquote { font-family: Tajawal, sans-serif; font-size: 15px; line-height: 1.9; color: var(--navy); text-align: right; margin: 0 0 14px; }
+.voice-card blockquote::before { content: "« "; color: var(--orange); }
+.voice-card blockquote::after { content: " »"; color: var(--orange); }
+.voice-card figcaption { margin-top: auto; font-size: 12px; font-weight: 700; color: var(--muted); }
+@media (min-width: 701px) { .voice-card { flex-basis: 320px; } }
+.voices-sub { font-family: Tajawal, sans-serif; color: var(--navy); font-size: 22px; letter-spacing: -.02em; margin: 36px 0 16px; }
