@@ -230,3 +230,7 @@ html[lang^="ar"] .eyebrow, html[lang^="ar"] .eyebrow * { letter-spacing: 0 !impo
 .voice-card figcaption { margin-top: auto; font-size: 12px; font-weight: 700; color: var(--muted); }
 @media (min-width: 701px) { .voice-card { flex-basis: 320px; } }
 .voices-sub { font-family: Tajawal, sans-serif; color: var(--navy); font-size: 22px; letter-spacing: -.02em; margin: 36px 0 16px; }
+
+/* Floating glyph layer in the homepage hero (decorative, behind content) */
+.hero-glyphs { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero .hero__layout { position: relative; z-index: 1; }
