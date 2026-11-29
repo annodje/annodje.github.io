@@ -1369,7 +1369,16 @@
       "fr": "Vous pouvez trouver les numéros de contact officiels sur le site de l'établissement : https://annodje.github.io/",
       "en": "You can find the official contact numbers on the school's website: https://annodje.github.io/"
     },
-    "links": []
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
   },
   {
     "id": "s8-1",
@@ -1386,7 +1395,16 @@
       "fr": "Veuillez utiliser le moyen de contact WhatsApp publié sur le site officiel de l'établissement.",
       "en": "Please use the WhatsApp contact method published on the school's official website."
     },
-    "links": []
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
   },
   {
     "id": "s8-2",
@@ -1409,6 +1427,14 @@
       {
         "label": UI.openMap,
         "url": MAPS
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
@@ -1432,6 +1458,14 @@
       {
         "label": UI.openMap,
         "url": MAPS
+      },
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
       }
     ]
   },
@@ -1450,7 +1484,16 @@
       "fr": "Vous pouvez trouver l'e-mail officiel sur la page de contact du site.",
       "en": "You can find the official email on the site's contact page."
     },
-    "links": []
+    "links": [
+      {
+        "label": UI.waBtn,
+        "url": WA
+      },
+      {
+        "label": UI.contactPage,
+        "url": "/contact.html"
+      }
+    ]
   },
   {
     "id": "s8-5",
