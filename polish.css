@@ -231,7 +231,6 @@ html[lang^="ar"] .eyebrow, html[lang^="ar"] .eyebrow * { letter-spacing: 0 !impo
 @media (min-width: 701px) { .voice-card { flex-basis: 320px; } }
 .voices-sub { font-family: Tajawal, sans-serif; color: var(--navy); font-size: 22px; letter-spacing: -.02em; margin: 36px 0 16px; }
 
-/* Floating glyph layer in the homepage hero (decorative, behind content) */
-.hero-glyphs { position: absolute; top: 0; left: 0; right: 0; width: 100%; z-index: 0; pointer-events: none; }
-.announcement__inner { position: relative; z-index: 1; }
-.hero .hero__layout { position: relative; z-index: 1; }
+/* Floating glyph layer on the splash screen (decorative, behind the logo block) */
+.splash-glyphs { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#splash .splash__inner { position: relative; z-index: 1; }
