@@ -103,6 +103,8 @@ html[dir=ltr] th:not(.c),html[dir=ltr] td:not(.c){text-align:left}
 html[dir=ltr] label,html[dir=ltr] .bar{text-align:left}
 html[dir=ltr] body{font-family:"Inter","Segoe UI",system-ui,Arial,sans-serif}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(3,1fr);gap:8px}.kpis div{padding:10px 12px}.kpis b{font-size:22px}.kpis span{font-size:11px}}
+.inst{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 14px;background:#fff;border:1px solid #e3d9b8;border-inline-start:5px solid #c9a227;border-radius:12px}.inst img{width:46px;height:46px;border-radius:50%}.inst b{display:block;color:#1d5c4a;font-size:16px}.inst span{font-size:12px;color:#666}
+@media print{.inst{border:1px solid #000;border-radius:0}.inst img{filter:grayscale(1)}.inst *{color:#000!important}}
 @media print{header,nav,.bar,.noprint{display:none!important}main{margin:0;padding:0}body{background:#fff}
 .sheet{page-break-after:always;break-after:page;box-shadow:none;padding:0;margin:0;border-radius:0}.sheet:last-child{page-break-after:auto}
 .sheet *{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet .sh-tbl th{background:#ddd!important}.sheet .frame{border-color:#000}.sheet .frame2{border-color:#000}.sheet img{filter:grayscale(1)}
@@ -156,8 +158,8 @@ async function openFile(){
  document.getElementById('fin').click()}
 const $=s=>document.querySelector(s);
 var typ='الكل',tab='daily',date=iso(new Date()),cls='الكل',from=iso(new Date(Date.now()-30*864e5)),to=iso(new Date()),sel=null,showSens=false,subF='الكل',openP=null,curSub='0',wk=iso(new Date());
-const ICO={daily:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="m9 14 2 2 4-4"/></svg>',pupils:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17.5 14c2.2 0 3.7 1.5 3.7 4"/></svg>',reports:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>',week:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',items:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>'};
-const tabs={daily:'التسجيل اليومي',pupils:'التلاميذ',reports:'التقارير',week:'ورقة الأسبوع',items:'المؤشرات'};
+const ICO={teachers:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M8 20l4-5 4 5M7 8h6M7 11h4"/></svg>',daily:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="m9 14 2 2 4-4"/></svg>',pupils:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17.5 14c2.2 0 3.7 1.5 3.7 4"/></svg>',reports:'<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>',week:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',items:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>'};
+const tabs={daily:'التسجيل اليومي',pupils:'التلاميذ',reports:'التقارير',week:'ورقة الأسبوع',items:'المؤشرات',teachers:'الأساتذة'};
 function classes(){return[...new Set(S.pupils.map(p=>p.cls))].sort()}
 function isSup(c){return S.pupils.some(p=>p.cls==c&&p.sup)}
 function lab(c){return isSup(c)?c+' (دعم)':c}
@@ -168,7 +170,7 @@ const itName=id=>(S.items.find(i=>i.id==id)||{}).name;
 function absId(){return(S.items.find(i=>i.name=='غائب')||{}).id}
 function render(){document.querySelectorAll('#modal').forEach(x=>x.remove());
  $('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';sel=null;openP=null;Q='';render()">${ICO[k]}<span>${v}</span></button>`).join('');
- ({daily,pupils,reports,week,items})[tab]()}
+ ({daily,pupils,reports,week,items,teachers})[tab]()}
 function modal(html,w){const m=document.createElement('div');m.id='modal';m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9';
  m.innerHTML=`<div style="background:#fff;border-radius:12px;width:min(${w}px,94vw);max-height:90vh;overflow:auto;padding:20px;border-top:6px solid #c9a24a">${html}</div>`;document.body.appendChild(m)}
 function daily(){
@@ -346,6 +348,15 @@ function editP(id){const p=S.pupils.find(x=>x.id==id);
  ${PF.map(f=>`<label>${f[1]}${f[0]=='notes'?`<textarea id="ep_${f[0]}" rows="2">${p[f[0]]||''}</textarea>`:`<input id="ep_${f[0]}" value="${p[f[0]]||''}">`}</label>`).join('')}</div>
  <p><button class="btn" onclick="saveP(${id})">حفظ</button> <button class="btn alt" onclick="document.getElementById('modal').remove()">إلغاء</button></p>`,520)}
 function saveP(id){const p=S.pupils.find(x=>x.id==id);p.name=$('#ep_name').value.trim()||p.name;p.cls=$('#ep_cls').value.trim()||p.cls;PF.forEach(f=>{const v=$('#ep_'+f[0]).value.trim();if(v)p[f[0]]=v;else delete p[f[0]]});save();render()}
+function teachers(){
+ if(!S.teachers)S.teachers=[];
+ const sel=v=>`<option value=""></option>`+S.subjects.map(x=>`<option value="${x.name}" ${x.name==v?'selected':''}>${x.name}</option>`).join('')+(v&&!S.subjects.some(x=>x.name==v)?`<option selected>${h(v)}</option>`:'');
+ $('#main').innerHTML=instHead('لائحة الأساتذة')+`<div class="bar noprint"><label>اسم الأستاذ(ة)<input id="tn"></label><label>المادة<select id="ts">${sel('')}</select></label><label>الأقسام<input id="tc" placeholder="3أ، 3ب"></label><label>الهاتف<input id="tp"></label><button class="btn" onclick="addT()">إضافة</button><button class="btn" onclick="window.print()">طباعة</button></div>
+ <table><tr><th>#</th><th>الأستاذ(ة)</th><th>المادة</th><th>الأقسام</th><th>الهاتف</th><th class="noprint"></th></tr>
+ ${S.teachers.map((t,i)=>`<tr><td>${i+1}</td><td><input value="${h(t.name)}" onchange="editT(${t.id},'name',this.value)"></td><td><select onchange="editT(${t.id},'subj',this.value)">${sel(t.subj)}</select></td><td><input value="${h(t.cls||'')}" onchange="editT(${t.id},'cls',this.value)"></td><td><input value="${h(t.phone||'')}" onchange="editT(${t.id},'phone',this.value)"></td><td class="noprint"><button class="btn red" onclick="delT(${t.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan=6 style="text-align:center;color:#888;padding:18px">لا يوجد أساتذة بعد. أضف الأسماء من الأعلى.</td></tr>'}</table>`}
+function addT(){const n=$('#tn').value.trim();if(!n)return;S.nteach=(S.nteach||1);S.teachers.push({id:S.nteach++,name:n,subj:$('#ts').value,cls:$('#tc').value.trim(),phone:$('#tp').value.trim()});save();render()}
+function editT(id,k,v){const t=S.teachers.find(x=>x.id==id);if(t){t[k]=v.trim();if(k=='name'&&!t.name){S.teachers=S.teachers.filter(x=>x.id!=id);render()}save()}}
+function delT(id){if(!confirm('حذف هذا الأستاذ من اللائحة؟'))return;S.teachers=S.teachers.filter(x=>x.id!=id);save();render()}
 function items(){
  $('#main').innerHTML=`<div class="bar"><label>فئة جديدة<input id="ncn"></label><label>حساسة؟<input type="checkbox" id="ncs" class="chk" style="accent-color:#4a6572"></label><button class="btn" onclick="addCat()">إضافة فئة</button></div>
  <div style="border-right:6px solid #1d5c4a;padding:6px 14px;margin-bottom:14px;background:#faf8f2"><h3 style="margin:4px 0">المواد</h3>${S.subjects.map(x=>`<span class="badge" style="background:#1d5c4a;margin:3px;padding:4px 10px">${x.name} <a href="#" style="color:#fff" onclick="delSub('${x.id}');return false">×</a></span>`).join('')}<div style="margin-top:6px"><input id="nsub" placeholder="مادة جديدة"> <button class="btn alt" onclick="addSub()">إضافة</button></div></div>
@@ -367,11 +378,12 @@ function stats(){const r={};S.pupils.filter(p=>(cls=='الكل'||p.cls==cls)&&(t
   if(day.length)r[id].days.push([d,day])});
  return Object.values(r).map(x=>(x.tot=Object.values(x.by).reduce((a,b)=>a+b,0),x))}
 function tyOpts(){return['الكل','عادي','دعم'].map(x=>`<option value="${x}" ${x==typ?'selected':''}>${x}</option>`).join('')}
+function instHead(t){return `<div class="inst"><img src="${LOGO}"><div><b>مؤسسة النضج للتربية والتعليم الخصوصي</b><span>${t}</span></div></div>`}
 function reports(){
  const rows=stats().filter(r=>mq(r.p)).sort((x,y)=>y.tot-x.tot),vc=visCats();
  const tot=id=>rows.reduce((s,r)=>s+(r.by[id]||0),0);
  const b=(v,c)=>`<span class="badge" style="background:${v?c:'#ccc'}">${v}</span>`;
- let h=`<div class="bar">${qbox()}<label>من<input type="date" id="f" value="${from}"></label><label>إلى<input type="date" id="t" value="${to}"></label><label>القسم${clsSel('c',cls,1)}</label><label>النوع<select id="ty">${tyOpts()}</select></label>
+ let h=instHead('تقرير التتبع · '+from+' → '+to)+`<div class="bar">${qbox()}<label>من<input type="date" id="f" value="${from}"></label><label>إلى<input type="date" id="t" value="${to}"></label><label>القسم${clsSel('c',cls,1)}</label><label>النوع<select id="ty">${tyOpts()}</select></label>
  <label>المادة<select id="sf"><option value="الكل">الكل</option>${S.subjects.map(x=>`<option value="${x.id}" ${x.id==subF?'selected':''}>${x.name}</option>`).join('')}<option value="0" ${subF=='0'?'selected':''}>بدون مادة</option></select></label>
  <label>🔒 إظهار الفئات الحساسة<input type="checkbox" id="ss" class="chk" ${showSens?'checked':''} style="accent-color:#4a6572"></label>
  <button class="btn" onclick="window.print()">طباعة</button><button class="btn alt" onclick="csv()">تصدير Excel</button></div>
@@ -384,7 +396,7 @@ function reports(){
   <h4>التواريخ</h4><table>${r.days.sort().map(([d,e])=>`<tr><td>${d}</td><td>${e.map(([x,sj])=>itName(x)+(sj!='0'?' ('+subName(sj)+')':'')).join('، ')}</td></tr>`).join('')}</table><p><button class="btn noprint" onclick="window.print()">طباعة تقرير التلميذ</button></p>`}}
  $('#main').innerHTML=h;
  $('#f').onchange=e=>{from=e.target.value;reports()};$('#t').onchange=e=>{to=e.target.value;reports()};$('#c').onchange=e=>{cls=e.target.value;reports()};$('#ty').onchange=e=>{typ=e.target.value;reports()};$('#sf').onchange=e=>{subF=e.target.value;reports()};$('#ss').onchange=e=>{showSens=e.target.checked;reports()};qbind(reports)}
-function csv(){const vc=visCats();const l=[['الاسم','القسم','النوع'].concat(vc.map(c=>c.name),['المجموع'],S.subjects.map(x=>'مادة: '+x.name)).map(T).join(',')].concat(stats().map(r=>[r.p.name,r.p.cls,T(r.p.sup?'دعم':'عادي')].concat(vc.map(c=>r.by[c.id]||0),[r.tot],S.subjects.map(x=>r.sub[x.id]||0)).join(',')));
+function csv(){const vc=visCats();const l=[['مؤسسة النضج للتربية والتعليم الخصوصي'].map(T).join(','),''].concat([['الاسم','القسم','النوع'].concat(vc.map(c=>c.name),['المجموع'],S.subjects.map(x=>'مادة: '+x.name)).map(T).join(',')]).concat(stats().map(r=>[r.p.name,r.p.cls,T(r.p.sup?'دعم':'عادي')].concat(vc.map(c=>r.by[c.id]||0),[r.tot],S.subjects.map(x=>r.sub[x.id]||0)).join(',')));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\n')],{type:'text/csv'}));a.download='rapport.csv';a.click()}
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function weekDays(d){const[y,m,dd]=d.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,dd));const back=(t.getUTCDay()+6)%7;const o=[];for(let i=0;i<6;i++)o.push(new Date(t.getTime()+(i-back)*864e5).toISOString().slice(0,10));return o}
@@ -442,7 +454,7 @@ const FR={
 'ورقة التلميذ الأسبوعية':'Fiche hebdomadaire de l’élève','الأسبوع':'Semaine','مجموع الملاحظات':'Total des remarques','أيام الغياب':'Jours d’absence','اليوم':'Jour','الملاحظات (المؤشر · المادة)':'Remarques (indicateur · matière)','ملاحظات الإدارة':'Remarques de l’administration','توقيع الإدارة':'Signature de l’administration','توقيع ولي الأمر':'Signature du parent','تاريخ الطباعة':'Date d’impression','طباعة هذه الورقة':'Imprimer cette fiche','أي يوم من الأسبوع':'N’importe quel jour de la semaine','لا يوجد تلاميذ':'Aucun élève',
 'الاسم الكامل':'Nom complet','ولي الأمر':'Parent','الهاتف':'Téléphone','الرمز':'Code','النسب':'Nom de famille','الإسم':'Prénom',
 'ملف قديم':'Ancien fichier','الملف فارغ':'Le fichier est vide','الملفات ليست كلها بصيغة لائحة المؤسسة؛ سيتم استيراد الملف الأول فقط':'Les fichiers ne sont pas tous au format de la liste de l’établissement ; seul le premier sera importé','بدون اسم':'Sans nom','بدون قسم':'Sans classe','مكرر':'Doublon','نعم':'Oui',
-'السطر الأول عناوين الأعمدة':'La 1re ligne contient les titres des colonnes','قسم افتراضي (إن لم يوجد عمود)':'Classe par défaut (si aucune colonne)','تخطي المكررين':'Ignorer les doublons','جاهز للإضافة':'prêt à ajouter','غير صالح (يُتجاهل)':'invalide (ignoré)','— المعاينة لأول 60 سطرا':'— aperçu des 60 premières lignes','الحالة':'Statut','الازدياد':'Naissance','— بدون —':'— Aucun —','استيراد التلاميذ من ملف':'Importer des élèves depuis un fichier',
+'السطر الأول عناوين الأعمدة':'La 1re ligne contient les titres des colonnes','قسم افتراضي (إن لم يوجد عمود)':'Classe par défaut (si aucune colonne)','تخطي المكررين':'Ignorer les doublons','جاهز للإضافة':'prêt à ajouter','غير صالح (يُتجاهل)':'invalide (ignoré)','— المعاينة لأول 60 سطرا':'— aperçu des 60 premières lignes','الحالة':'Statut','الأساتذة':'Enseignants','لائحة الأساتذة':'Liste des enseignants','اسم الأستاذ(ة)':'Nom de l’enseignant(e)','الأقسام':'Classes','الأستاذ(ة)':'Enseignant(e)','لا يوجد أساتذة بعد. أضف الأسماء من الأعلى.':'Aucun enseignant pour l’instant. Ajoutez les noms ci-dessus.','حذف هذا الأستاذ من اللائحة؟':'Supprimer cet enseignant de la liste ?','مؤسسة النضج للتربية والتعليم الخصوصي':'Institution Annodje · Enseignement privé','تقرير التتبع':'Rapport de suivi','الازدياد':'Naissance','— بدون —':'— Aucun —','استيراد التلاميذ من ملف':'Importer des élèves depuis un fichier',
 'بحث عن تلميذ ':'Rechercher un élève','الدراسية':'Scolaire',
 'الأحد ':'Dimanche','مجموع':'Total','مؤسسة النضج للتربية والتعليم الخصوصي · السلك الإعدادي':'Institution Annodje · Enseignement privé · Cycle collégial',
 'عدد التلاميذ':'Élèves','غائبون اليوم':'Absents aujourd’hui','مخالفات مسجلة اليوم':'Incidents enregistrés aujourd’hui'
